@@ -18,6 +18,7 @@ export default function ChatSessionPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
   const [input, setInput] = useState('');
+  const [error, setError] = useState('');
   const [streamingContent, setStreamingContent] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -30,6 +31,7 @@ export default function ChatSessionPage() {
       setLoading(false);
     }).catch(err => {
       console.error(err);
+      setError('Failed to load session history.');
       setLoading(false);
     });
   }, [sessionId]);
@@ -70,7 +72,33 @@ export default function ChatSessionPage() {
     );
   };
 
-  if (loading) return <div className="flex justify-center p-24"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+  if (loading) {
+    return (
+      <div className="flex flex-col h-[calc(100vh-8rem)]">
+        <div className="flex items-center justify-between pb-4 border-b border-border mb-4">
+          <div className="h-6 w-1/4 bg-muted animate-pulse" />
+          <div className="h-4 w-32 bg-muted animate-pulse" />
+        </div>
+        <div className="flex-1 space-y-6">
+          <div className="h-16 w-3/4 bg-muted animate-pulse self-start" />
+          <div className="h-16 w-3/4 bg-muted animate-pulse self-end ml-auto" />
+          <div className="h-16 w-3/4 bg-muted animate-pulse self-start" />
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[calc(100vh-8rem)] space-y-4">
+        <p className="font-heading text-xl font-bold text-destructive">Session Unavailable</p>
+        <p className="font-mono text-sm text-muted-foreground">{error}</p>
+        <Button onClick={() => window.location.reload()} className="bg-primary text-primary-foreground font-mono">
+          Retry
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col h-[calc(100vh-8rem)]">

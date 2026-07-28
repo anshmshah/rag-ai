@@ -19,7 +19,10 @@ export class ApiClient {
   }
 
   static async get<T>(path: string): Promise<T> {
-    const res = await fetch(`${API_BASE_URL}${path}`, { headers: this.headers });
+    const res = await fetch(`${API_BASE_URL}${path}`, { 
+      headers: this.headers,
+      cache: 'no-store' // Fix: prevent browser/Next.js from heavily caching API GET responses
+    });
     if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
     return res.json();
   }
@@ -35,6 +38,16 @@ export class ApiClient {
       method: 'POST',
       headers,
       body: isFormData ? body : JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+    return res.json();
+  }
+
+  static async put<T>(path: string, body: any): Promise<T> {
+    const res = await fetch(`${API_BASE_URL}${path}`, {
+      method: 'PUT',
+      headers: this.headers,
+      body: JSON.stringify(body),
     });
     if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
     return res.json();
