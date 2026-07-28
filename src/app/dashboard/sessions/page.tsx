@@ -22,6 +22,7 @@ export default function SessionsPage() {
   const [creating, setCreating] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [newTitle, setNewTitle] = useState('');
+  const [newMode, setNewMode] = useState<'rag' | 'general'>('rag');
 
   const [renameTarget, setRenameTarget] = useState<ChatSession | null>(null);
   const [renameTitle, setRenameTitle] = useState('');
@@ -52,6 +53,7 @@ export default function SessionsPage() {
     setCreating(true);
     try {
       const created = await SessionService.createSession(newTitle.trim());
+      localStorage.setItem(`chat-mode-${created.id}`, newMode);
       setSessions(prev => [created, ...prev]);
       setShowCreate(false);
       setNewTitle('');
@@ -231,16 +233,33 @@ export default function SessionsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
           <div className="bg-card border border-border p-6 max-w-md w-full shadow-xl space-y-6">
             <h2 className="font-heading text-xl font-bold">New Chat Session</h2>
-            <div className="space-y-2">
-              <label className="font-mono text-xs uppercase text-muted-foreground">Session Title</label>
-              <input 
-                type="text" 
-                value={newTitle} 
-                onChange={e => setNewTitle(e.target.value)}
-                placeholder="e.g. Q4 Financials Analysis"
-                className="w-full bg-background border border-border px-4 py-2 font-mono text-sm focus:outline-none focus:border-primary transition-colors"
-                autoFocus
-              />
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <label className="font-mono text-xs uppercase text-muted-foreground">Session Title</label>
+                <input 
+                  type="text" 
+                  value={newTitle} 
+                  onChange={e => setNewTitle(e.target.value)}
+                  placeholder="e.g. Q4 Financials Analysis"
+                  className="w-full bg-background border border-border px-4 py-2 font-mono text-sm focus:outline-none focus:border-primary transition-colors"
+                  autoFocus
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="font-mono text-xs uppercase text-muted-foreground">Conversation Mode</label>
+                <div className="grid grid-cols-2 gap-4">
+                  <label className={`border border-border p-4 cursor-pointer flex flex-col space-y-1 transition-colors ${newMode === 'rag' ? 'bg-primary/10 border-primary' : 'bg-background hover:bg-muted'}`}>
+                    <input type="radio" name="mode" value="rag" checked={newMode === 'rag'} onChange={() => setNewMode('rag')} className="sr-only" />
+                    <span className="font-heading font-bold text-sm">Document RAG</span>
+                    <span className="font-mono text-xs text-muted-foreground">Ask questions against uploaded PDFs.</span>
+                  </label>
+                  <label className={`border border-border p-4 cursor-pointer flex flex-col space-y-1 transition-colors ${newMode === 'general' ? 'bg-primary/10 border-primary' : 'bg-background hover:bg-muted'}`}>
+                    <input type="radio" name="mode" value="general" checked={newMode === 'general'} onChange={() => setNewMode('general')} className="sr-only" />
+                    <span className="font-heading font-bold text-sm">General Chat</span>
+                    <span className="font-mono text-xs text-muted-foreground">Standard AI conversation.</span>
+                  </label>
+                </div>
+              </div>
             </div>
             <div className="flex justify-end gap-3 pt-4">
               <button 

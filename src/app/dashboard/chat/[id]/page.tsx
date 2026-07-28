@@ -5,46 +5,75 @@ import { useParams } from 'next/navigation';
 import { ChatService } from '@/services/ChatService';
 import { SessionService } from '@/services/SessionService';
 import { Message, ChatSession } from '@/types/backend';
-import { Send, Loader2, Bot, User } from 'lucide-react';
+import { Send, Loader2, Bot, User, Copy, Check, StopCircle, RefreshCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ReactMarkdown from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
+import remarkGfm from 'remark-gfm';
 import 'highlight.js/styles/github-dark.css';
 
 export default function ChatSessionPage() {
   const params = useParams();
   const sessionId = params.id as string;
+  
   const [session, setSession] = useState<ChatSession | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
-  const [input, setInput] = useState('');
   const [error, setError] = useState('');
+  
+  const [input, setInput] = useState('');
   const [streamingContent, setStreamingContent] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
+  const [mode, setMode] = useState<'rag' | 'general'>('rag');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  
   const scrollRef = useRef<HTMLDivElement>(null);
-  const streamingRef = useRef('');
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
+    const savedMode = localStorage.getItem(`chat-mode-${sessionId}`) as 'rag' | 'general';
+    if (savedMode) setMode(savedMode);
+    
     SessionService.getSessionHistory(sessionId).then(data => {
       setSession(data.session);
-      setMessages(data.messages);
+      // Ensure we don't render identical messages in a row in case backend duplication occurred
+      const uniqueMsgs = data.messages.filter((msg, index, self) =>
+        index === self.findIndex((t) => t.id === msg.id)
+      );
+      setMessages(uniqueMsgs);
       setLoading(false);
     }).catch(err => {
       console.error(err);
       setError('Failed to load session history.');
       setLoading(false);
     });
+
+    return () => {
+      // Cleanup any active streams if leaving page
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+    };
   }, [sessionId]);
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages, streamingContent]);
+  }, [messages, streamingContent, isStreaming]);
 
-  useEffect(() => {
-    streamingRef.current = streamingContent;
-  }, [streamingContent]);
+  const handleCopy = (text: string, id: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  const handleStop = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,20 +85,50 @@ export default function ChatSessionPage() {
     setIsStreaming(true);
     setStreamingContent('');
 
-    ChatService.streamChat(
-      userMsg.content,
-      sessionId,
-      (token) => setStreamingContent(prev => prev + token),
-      () => {
-        setIsStreaming(false);
-        setMessages(prev => [...prev, { id: `bot-${Date.now()}`, sessionId, role: 'assistant', content: streamingRef.current, createdAt: new Date().toISOString() }]);
-        setStreamingContent('');
-      },
-      (err) => {
+    if (mode === 'general') {
+      try {
+        const historyCopy = [...messages, userMsg];
+        const answer = await ChatService.sendGeneralChat(userMsg.content, historyCopy);
+        setMessages(prev => [...prev, { id: `bot-${Date.now()}`, sessionId, role: 'assistant', content: answer, createdAt: new Date().toISOString() }]);
+      } catch (err: any) {
         console.error(err);
+        setMessages(prev => [...prev, { id: `err-${Date.now()}`, sessionId, role: 'assistant', content: `**Error:** ${err.message || 'Failed to get a response.'}`, createdAt: new Date().toISOString() }]);
+      } finally {
         setIsStreaming(false);
       }
-    );
+    } else {
+      abortControllerRef.current = new AbortController();
+      let accumulatedRaw = '';
+
+      ChatService.streamChat(
+        userMsg.content,
+        sessionId,
+        (token, isFinalMode) => {
+          if (isFinalMode) {
+            setStreamingContent(''); // Clear the raw stream tokens as final block begins
+          } else {
+            accumulatedRaw += token;
+            setStreamingContent(accumulatedRaw);
+          }
+        },
+        (finalOutput) => {
+          setIsStreaming(false);
+          abortControllerRef.current = null;
+          const finalAnswer = finalOutput !== null ? finalOutput : accumulatedRaw;
+          if (finalAnswer.trim()) {
+            setMessages(prev => [...prev, { id: `bot-${Date.now()}`, sessionId, role: 'assistant', content: finalAnswer, createdAt: new Date().toISOString() }]);
+          }
+          setStreamingContent('');
+        },
+        (err) => {
+          console.error(err);
+          setIsStreaming(false);
+          abortControllerRef.current = null;
+          setMessages(prev => [...prev, { id: `err-${Date.now()}`, sessionId, role: 'assistant', content: `**Streaming Error:** ${err.message || 'Connection lost.'}`, createdAt: new Date().toISOString() }]);
+        },
+        abortControllerRef.current.signal
+      );
+    }
   };
 
   if (loading) {
@@ -80,9 +139,9 @@ export default function ChatSessionPage() {
           <div className="h-4 w-32 bg-muted animate-pulse" />
         </div>
         <div className="flex-1 space-y-6">
-          <div className="h-16 w-3/4 bg-muted animate-pulse self-start" />
+          <div className="h-24 w-3/4 bg-muted animate-pulse self-start" />
           <div className="h-16 w-3/4 bg-muted animate-pulse self-end ml-auto" />
-          <div className="h-16 w-3/4 bg-muted animate-pulse self-start" />
+          <div className="h-32 w-3/4 bg-muted animate-pulse self-start" />
         </div>
       </div>
     );
@@ -90,63 +149,111 @@ export default function ChatSessionPage() {
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center h-[calc(100vh-8rem)] space-y-4">
+      <div className="flex flex-col items-center justify-center h-[calc(100vh-8rem)] space-y-4 text-center">
         <p className="font-heading text-xl font-bold text-destructive">Session Unavailable</p>
         <p className="font-mono text-sm text-muted-foreground">{error}</p>
-        <Button onClick={() => window.location.reload()} className="bg-primary text-primary-foreground font-mono">
-          Retry
+        <Button onClick={() => window.location.reload()} className="bg-primary text-primary-foreground font-mono rounded-none">
+          <RefreshCcw className="w-4 h-4 mr-2" /> Retry
         </Button>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-8rem)]">
-      <div className="flex items-center justify-between pb-4 border-b border-border mb-4">
-        <h1 className="font-heading text-xl font-bold">{session?.title || 'Chat Session'}</h1>
-        <span className="font-mono text-xs text-muted-foreground">ID: {sessionId}</span>
+    <div className="flex flex-col h-[calc(100vh-8rem)] relative">
+      <div className="flex items-center justify-between pb-4 border-b border-border mb-4 shrink-0">
+        <div>
+          <h1 className="font-heading text-xl font-bold">{session?.title || 'Chat Session'}</h1>
+          <span className="font-mono text-xs text-muted-foreground">Mode: {mode === 'rag' ? 'Document RAG' : 'General Chat'}</span>
+        </div>
+        <span className="font-mono text-xs text-muted-foreground opacity-50 hidden md:inline-block">ID: {sessionId}</span>
       </div>
       
-      <div className="flex-1 overflow-y-auto space-y-6 pr-4 pb-4" ref={scrollRef}>
-        {messages.map(msg => (
-          <div key={msg.id} className={`flex gap-4 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            {msg.role === 'assistant' && <div className="w-8 h-8 shrink-0 bg-primary/10 border border-primary/30 flex items-center justify-center"><Bot className="w-4 h-4 text-primary" /></div>}
+      <div className="flex-1 overflow-y-auto space-y-8 pr-4 pb-12" ref={scrollRef}>
+        {messages.length === 0 && !isStreaming && (
+          <div className="flex flex-col items-center justify-center h-full text-center space-y-4">
+            <Bot className="w-16 h-16 text-muted-foreground/30" />
+            <h2 className="font-heading text-2xl font-bold">Ready to assist</h2>
+            <p className="font-mono text-sm text-muted-foreground">
+              {mode === 'rag' ? 'Start asking questions about your uploaded documents.' : 'Start a general AI conversation.'}
+            </p>
+          </div>
+        )}
+
+        {messages.map((msg, index) => (
+          <div key={`${msg.id}-${index}`} className={`flex gap-4 ${msg.role === 'user' ? 'justify-end' : 'justify-start'} group`}>
+            {msg.role === 'assistant' && (
+              <div className="w-8 h-8 shrink-0 bg-primary/10 border border-primary/30 flex items-center justify-center mt-1">
+                <Bot className="w-4 h-4 text-primary" />
+              </div>
+            )}
             
-            <div className={`max-w-[80%] p-4 ${msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-card border border-border'}`}>
+            <div className={`relative max-w-[85%] md:max-w-[75%] p-5 ${msg.role === 'user' ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-card border border-border shadow-sm'}`}>
               {msg.role === 'user' ? (
                 <div className="font-sans whitespace-pre-wrap">{msg.content}</div>
               ) : (
-                <div className="prose prose-invert max-w-none font-sans prose-pre:font-mono">
-                  <ReactMarkdown rehypePlugins={[rehypeHighlight]}>{msg.content}</ReactMarkdown>
+                <div className="prose prose-invert max-w-none font-sans prose-pre:font-mono prose-pre:bg-muted prose-pre:border prose-pre:border-border text-sm leading-relaxed">
+                  <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>{msg.content}</ReactMarkdown>
                 </div>
+              )}
+
+              {/* Actions for Assistant */}
+              {msg.role === 'assistant' && (
+                <button 
+                  onClick={() => handleCopy(msg.content, msg.id)}
+                  className="absolute -right-10 top-0 p-2 text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity"
+                  title="Copy Response"
+                >
+                  {copiedId === msg.id ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+                </button>
               )}
             </div>
             
-            {msg.role === 'user' && <div className="w-8 h-8 shrink-0 bg-secondary flex items-center justify-center border border-border"><User className="w-4 h-4 text-secondary-foreground" /></div>}
+            {msg.role === 'user' && (
+              <div className="w-8 h-8 shrink-0 bg-secondary flex items-center justify-center border border-border mt-1">
+                <User className="w-4 h-4 text-secondary-foreground" />
+              </div>
+            )}
           </div>
         ))}
         
         {isStreaming && (
-          <div className="flex gap-4 justify-start">
-            <div className="w-8 h-8 shrink-0 bg-primary/10 border border-primary/30 flex items-center justify-center"><Bot className="w-4 h-4 text-primary" /></div>
-            <div className="max-w-[80%] p-4 bg-card border border-border border-l-2 border-l-primary shadow-[0_0_15px_rgba(255,87,34,0.1)]">
-              <div className="prose prose-invert max-w-none font-sans prose-pre:font-mono">
-                <ReactMarkdown rehypePlugins={[rehypeHighlight]}>{streamingContent + ' ▍'}</ReactMarkdown>
+          <div className="flex gap-4 justify-start group">
+            <div className="w-8 h-8 shrink-0 bg-primary/10 border border-primary/30 flex items-center justify-center mt-1">
+              <Bot className="w-4 h-4 text-primary animate-pulse" />
+            </div>
+            <div className="max-w-[85%] md:max-w-[75%] p-5 bg-card border border-border border-l-2 border-l-primary shadow-[0_0_15px_rgba(255,87,34,0.1)] relative">
+              <div className="prose prose-invert max-w-none font-sans prose-pre:font-mono prose-pre:bg-muted prose-pre:border prose-pre:border-border text-sm leading-relaxed">
+                {streamingContent ? (
+                  <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>{streamingContent + ' ▍'}</ReactMarkdown>
+                ) : (
+                  <span className="flex items-center gap-2 text-muted-foreground font-mono text-sm">
+                    <Loader2 className="w-4 h-4 animate-spin" /> Thinking...
+                  </span>
+                )}
               </div>
             </div>
           </div>
         )}
       </div>
 
-      <div className="pt-4 border-t border-border mt-auto">
-        <form onSubmit={handleSubmit} className="flex gap-2">
+      <div className="absolute bottom-0 left-0 right-0 pt-4 bg-background border-t border-border mt-auto">
+        {isStreaming && (
+          <div className="absolute -top-10 left-1/2 -translate-x-1/2 flex justify-center">
+             <button onClick={handleStop} className="flex items-center gap-2 px-4 py-1.5 bg-card border border-border text-xs font-mono hover:bg-muted transition-colors shadow-lg">
+                <StopCircle className="w-4 h-4" /> Stop Generation
+             </button>
+          </div>
+        )}
+        <form onSubmit={handleSubmit} className="flex gap-2 pb-2">
           <input 
             type="text" 
             value={input}
             onChange={e => setInput(e.target.value)}
             disabled={isStreaming}
-            placeholder="Query your knowledge base..." 
+            placeholder={mode === 'rag' ? "Query your knowledge base..." : "Ask the AI anything..."} 
             className="flex-1 bg-input border border-border px-4 py-3 font-mono focus:outline-none focus:border-primary disabled:opacity-50"
+            autoFocus
           />
           <Button type="submit" disabled={isStreaming || !input.trim()} className="h-auto px-6 rounded-none bg-primary text-primary-foreground hover:bg-primary/90">
             <Send className="w-4 h-4" />
