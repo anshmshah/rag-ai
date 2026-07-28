@@ -6,6 +6,7 @@ import { ChatService } from '@/services/ChatService';
 import { SessionService } from '@/services/SessionService';
 import { Message, ChatSession } from '@/types/backend';
 import { Send, Loader2, Bot, User } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import ReactMarkdown from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import 'highlight.js/styles/github-dark.css';
