@@ -18,17 +18,28 @@ export default function LoginPage() {
   const [password, setPassword] = useState(isDemoMode ? 'demo123' : '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [backendFailed, setBackendFailed] = useState(false);
+  const [isRegister, setIsRegister] = useState(false);
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
+    setSuccess('');
     
     try {
-      const res = await AuthService.login(email, password);
-      login(res.token);
-      router.push('/dashboard');
+      if (isRegister) {
+        await AuthService.register(email, password);
+        setSuccess('Registration successful. Logging you in...');
+        const res = await AuthService.login(email, password);
+        login(res.token);
+        router.push('/dashboard');
+      } else {
+        const res = await AuthService.login(email, password);
+        login(res.token);
+        router.push('/dashboard');
+      }
     } catch (err: any) {
       if (err.message.includes('fetch') || err.message.includes('Network') || err.message === 'Failed to fetch') {
         setBackendFailed(true);
@@ -87,8 +98,14 @@ export default function LoginPage() {
             {error}
           </div>
         )}
+        
+        {success && (
+          <div className="mb-4 p-3 bg-green-500/10 border border-green-500 text-green-500 text-sm font-mono">
+            {success}
+          </div>
+        )}
 
-        <form onSubmit={handleLogin} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <label className="text-sm font-mono text-muted-foreground uppercase tracking-widest">Email</label>
             <input 
@@ -112,9 +129,19 @@ export default function LoginPage() {
           </div>
 
           <Button type="submit" disabled={loading} className="w-full rounded-none h-12 bg-primary text-primary-foreground hover:bg-primary/90 mt-4">
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Authenticate"}
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : isRegister ? "Create Account" : "Authenticate"}
           </Button>
         </form>
+
+        <div className="mt-6 text-center">
+          <button 
+            type="button" 
+            onClick={() => { setIsRegister(!isRegister); setError(''); setSuccess(''); }}
+            className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors"
+          >
+            {isRegister ? "Already have an account? Log in" : "Need an account? Register"}
+          </button>
+        </div>
       </div>
     </div>
   );
