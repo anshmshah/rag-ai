@@ -1,0 +1,51 @@
+import { API_BASE_URL } from '@/config/env';
+export class ApiClient {
+  static get token() {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('token');
+    }
+    return null;
+  }
+
+  static get headers() {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    const t = this.token;
+    if (t) {
+      headers['Authorization'] = `Bearer ${t}`;
+    }
+    return headers;
+  }
+
+  static async get<T>(path: string): Promise<T> {
+    const res = await fetch(`${API_BASE_URL}${path}`, { headers: this.headers });
+    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+    return res.json();
+  }
+
+  static async post<T>(path: string, body: any): Promise<T> {
+    const isFormData = body instanceof FormData;
+    const headers = { ...this.headers };
+    if (isFormData) {
+      delete headers['Content-Type']; 
+    }
+    
+    const res = await fetch(`${API_BASE_URL}${path}`, {
+      method: 'POST',
+      headers,
+      body: isFormData ? body : JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+    return res.json();
+  }
+
+  static async delete<T>(path: string): Promise<T> {
+    const res = await fetch(`${API_BASE_URL}${path}`, {
+      method: 'DELETE',
+      headers: this.headers,
+    });
+    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+    return res.json();
+  }
+}
