@@ -39,6 +39,11 @@ export interface RegisterResponse {
 
 export interface IngestStatusResponse {
   jobId: string;
-  status: 'processing' | 'completed' | 'failed';
-  progress: number;
+  state: number; // 0=Queued, 1=Processing, 2=Completed, 3=Failed
+  completedBatches: number;
+  totalBatches: number;
+  error?: string;
+  createdAt: string;
+  startedAt?: string;
+  finishedAt?: string;
 }

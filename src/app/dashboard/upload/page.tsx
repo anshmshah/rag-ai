@@ -1,65 +1,130 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { Upload, File, Loader2, CheckCircle } from 'lucide-react';
+import { Upload, File, Loader2, CheckCircle, AlertCircle, ArrowRight, RefreshCcw } from 'lucide-react';
 import { DocumentService } from '@/services/DocumentService';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 export default function UploadPage() {
   const router = useRouter();
   const [uploading, setUploading] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [success, setSuccess] = useState(false);
-  const [error, setError] = useState('');
+  
+  const [jobState, setJobState] = useState<number>(-1); // -1: Not started, 0: Queued, 1: Processing, 2: Completed, 3: Failed
+  const [completedBatches, setCompletedBatches] = useState(0);
+  const [totalBatches, setTotalBatches] = useState(0);
+  
+  const [errorType, setErrorType] = useState<'duplicate' | 'network' | 'validation' | 'backend' | null>(null);
+  const [errorMessage, setErrorMessage] = useState('');
+  
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  const onDrop = useCallback(async (acceptedFiles: File[]) => {
-    if (acceptedFiles.length === 0) return;
-    
-    setUploading(true);
-    setError('');
+  const resetState = () => {
+    setUploading(false);
     setSuccess(false);
-    setProgress(10);
+    setJobState(-1);
+    setCompletedBatches(0);
+    setTotalBatches(0);
+    setErrorType(null);
+    setErrorMessage('');
+    if (intervalRef.current) clearInterval(intervalRef.current);
+  };
+
+  const processUpload = async (file: File) => {
+    resetState();
+    
+    // Client-side validation
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorType('validation');
+      setErrorMessage('File size exceeds the 5MB limit.');
+      return;
+    }
+    
+    const ext = file.name.split('.').pop()?.toLowerCase();
+    if (ext !== 'pdf' && ext !== 'txt') {
+      setErrorType('validation');
+      setErrorMessage('Invalid file type. Only .pdf and .txt are allowed.');
+      return;
+    }
+
+    setUploading(true);
     
     try {
-      const file = acceptedFiles[0];
       const formData = new FormData();
       formData.append('file', file);
       
       const res = await DocumentService.uploadDocument(formData);
-      setProgress(50);
       
-      const interval = setInterval(async () => {
+      setJobState(0); // Queued
+      
+      intervalRef.current = setInterval(async () => {
         try {
           const status = await DocumentService.getIngestStatus(res.jobId);
-          setProgress(50 + (status.progress / 2));
-          if (status.status === 'completed') {
-            clearInterval(interval);
-            setProgress(100);
+          setJobState(status.state);
+          setCompletedBatches(status.completedBatches || 0);
+          setTotalBatches(status.totalBatches || 0);
+          
+          if (status.state === 2) { // Completed
+            if (intervalRef.current) clearInterval(intervalRef.current);
             setSuccess(true);
             setUploading(false);
-            setTimeout(() => {
-              router.push('/dashboard/documents');
-            }, 1500);
+          } else if (status.state === 3) { // Failed
+            if (intervalRef.current) clearInterval(intervalRef.current);
+            setErrorType('backend');
+            setErrorMessage(status.error || 'Ingestion failed during processing.');
+            setUploading(false);
           }
-        } catch (err) {
-          clearInterval(interval);
-          throw err;
+        } catch (err: any) {
+          if (intervalRef.current) clearInterval(intervalRef.current);
+          setErrorType('network');
+          setErrorMessage('Failed to connect to the backend while polling status.');
+          setUploading(false);
         }
       }, 1000);
       
     } catch (err: any) {
-      setError(err.message || 'Upload failed');
       setUploading(false);
-      setProgress(0);
+      
+      // Look for 409 duplicate
+      if ((err.message && err.message.includes('409')) || err.message.toLowerCase().includes('already exists')) {
+        setErrorType('duplicate');
+        setErrorMessage('This document already exists in your knowledge base.');
+      } else {
+        setErrorType('backend');
+        setErrorMessage(err.message || 'Upload failed due to a backend error.');
+      }
     }
-  }, [router]);
+  };
+
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    if (acceptedFiles.length === 0 || uploading) return;
+    processUpload(acceptedFiles[0]);
+  }, [uploading]);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ 
     onDrop,
-    accept: { 'application/pdf': ['.pdf'] },
-    maxFiles: 1
+    accept: { 'application/pdf': ['.pdf'], 'text/plain': ['.txt'] },
+    maxFiles: 1,
+    disabled: uploading
   });
+  
+  // Calculate Progress
+  let progressStr = '0%';
+  let progressPct = 0;
+  if (totalBatches > 0) {
+    progressPct = Math.min(100, Math.round((completedBatches / totalBatches) * 100));
+    progressStr = `${progressPct}%`;
+  }
+  
+  const getStageText = () => {
+    if (jobState === 0) return 'Queued...';
+    if (jobState === 1) return 'Processing...';
+    if (jobState === 2) return 'Completed';
+    if (jobState === 3) return 'Failed';
+    return 'Uploading...';
+  };
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
@@ -69,37 +134,93 @@ export default function UploadPage() {
 
       <div 
         {...getRootProps()} 
-        className={`border-2 border-dashed p-16 flex flex-col items-center justify-center transition-colors cursor-pointer ${
-          isDragActive ? 'border-primary bg-primary/5' : 'border-border bg-card hover:bg-muted'
+        aria-label="Upload document area"
+        className={`border-2 border-dashed p-8 md:p-16 flex flex-col items-center justify-center transition-colors ${
+          uploading ? 'opacity-90 cursor-not-allowed bg-muted border-border' : 
+          isDragActive ? 'border-primary bg-primary/5 cursor-pointer' : 'border-border bg-card hover:bg-muted cursor-pointer'
         }`}
       >
-        <input {...getInputProps()} />
+        <input {...getInputProps()} aria-label="File input" />
+        
         {uploading ? (
-          <div className="flex flex-col items-center space-y-4 w-full max-w-md">
+          <div className="flex flex-col items-center space-y-6 w-full max-w-md" aria-live="polite">
             <Loader2 className="w-12 h-12 text-primary animate-spin" />
-            <p className="font-mono text-sm">Processing Document...</p>
-            <div className="w-full h-2 bg-muted overflow-hidden">
-              <div className="h-full bg-primary transition-all duration-300" style={{ width: `${progress}%` }} />
+            <div className="text-center space-y-2 w-full">
+              <p className="font-heading text-xl font-bold">{getStageText()}</p>
+              {jobState === 1 && totalBatches > 0 && (
+                <p className="font-mono text-sm text-muted-foreground">{completedBatches} / {totalBatches} batches</p>
+              )}
+              {(jobState === 0 || (jobState === 1 && totalBatches === 0)) && (
+                <p className="font-mono text-sm text-muted-foreground">Analyzing document...</p>
+              )}
             </div>
+            <div className="w-full h-3 bg-muted rounded-full overflow-hidden border border-border">
+              <div 
+                className="h-full bg-primary transition-all duration-300" 
+                style={{ width: progressStr }} 
+                role="progressbar"
+                aria-valuenow={progressPct}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              />
+            </div>
+            <p className="font-mono text-sm text-primary">{progressStr}</p>
           </div>
         ) : success ? (
-          <div className="flex flex-col items-center space-y-4 text-green-500">
-            <CheckCircle className="w-12 h-12" />
-            <p className="font-mono text-sm">Vectorization Complete.</p>
+          <div className="flex flex-col items-center space-y-6 w-full max-w-md">
+            <CheckCircle className="w-16 h-16 text-green-500" />
+            <div className="text-center">
+              <p className="font-heading text-xl font-bold text-foreground">Document Successfully Indexed</p>
+              <p className="font-mono text-sm text-muted-foreground mt-2">The vectors are now available for RAG queries.</p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-4 w-full justify-center mt-4">
+              <Link href="/dashboard/documents" onClick={(e) => e.stopPropagation()} className="px-6 py-3 bg-primary text-primary-foreground text-sm font-mono hover:bg-primary/90 transition-colors flex items-center justify-center gap-2">
+                View Documents <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link href="/dashboard/chat" onClick={(e) => e.stopPropagation()} className="px-6 py-3 border border-border bg-card text-foreground text-sm font-mono hover:bg-muted transition-colors flex items-center justify-center gap-2">
+                Create Chat Session
+              </Link>
+            </div>
+            <button onClick={(e) => { e.stopPropagation(); resetState(); }} className="mt-4 text-xs font-mono text-muted-foreground hover:text-primary transition-colors">
+              Upload Another File
+            </button>
+          </div>
+        ) : errorType === 'duplicate' ? (
+          <div className="flex flex-col items-center space-y-6 text-center w-full max-w-md">
+            <AlertCircle className="w-16 h-16 text-amber-500" />
+            <div>
+              <p className="font-heading text-xl font-bold">This document already exists.</p>
+              <p className="font-mono text-sm text-muted-foreground mt-2">{errorMessage}</p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-4 w-full justify-center mt-4">
+              <Link href="/dashboard/documents" onClick={(e) => e.stopPropagation()} className="px-6 py-3 bg-primary text-primary-foreground text-sm font-mono hover:bg-primary/90 transition-colors flex items-center justify-center">
+                Go to Documents
+              </Link>
+              <button onClick={(e) => { e.stopPropagation(); resetState(); }} className="px-6 py-3 border border-border bg-card text-foreground text-sm font-mono hover:bg-muted transition-colors">
+                Upload Another File
+              </button>
+            </div>
+          </div>
+        ) : errorType ? (
+          <div className="flex flex-col items-center space-y-6 text-center w-full max-w-md">
+            <AlertCircle className="w-16 h-16 text-destructive" />
+            <div>
+              <p className="font-heading text-xl font-bold text-destructive">Upload Failed</p>
+              <p className="font-mono text-sm text-muted-foreground mt-2">{errorMessage}</p>
+            </div>
+            <button onClick={(e) => { e.stopPropagation(); resetState(); }} className="px-6 py-3 bg-primary text-primary-foreground text-sm font-mono hover:bg-primary/90 transition-colors flex items-center gap-2">
+              <RefreshCcw className="w-4 h-4" /> Retry
+            </button>
           </div>
         ) : (
           <div className="flex flex-col items-center space-y-4 text-muted-foreground">
-            <Upload className="w-12 h-12" />
-            <p className="font-mono text-sm text-center">Drag & drop a PDF here, or click to select.</p>
+            <Upload className="w-16 h-16 mb-4" />
+            <p className="font-heading text-xl font-bold text-foreground">Select a file to import</p>
+            <p className="font-mono text-sm text-center">Drag & drop a PDF or TXT here, or click to select.</p>
+            <p className="font-mono text-xs opacity-70 mt-4">Maximum file size: 5MB</p>
           </div>
         )}
       </div>
-      
-      {error && (
-        <div className="p-4 border border-destructive bg-destructive/10 text-destructive font-mono text-sm">
-          {error}
-        </div>
-      )}
     </div>
   );
 }
