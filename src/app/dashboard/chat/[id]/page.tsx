@@ -7,10 +7,11 @@ import { SessionService } from '@/services/SessionService';
 import { Message, ChatSession } from '@/types/backend';
 import { Send, Loader2, Bot, User, Copy, Check, StopCircle, RefreshCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import ReactMarkdown from 'react-markdown';
+import ReactMarkdown, { Components } from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import remarkGfm from 'remark-gfm';
 import 'highlight.js/styles/github-dark.css';
+import { ErrorHandler } from '@/utils/ErrorHandler';
 
 export default function ChatSessionPage() {
   const params = useParams();
@@ -29,6 +30,7 @@ export default function ChatSessionPage() {
   
   const scrollRef = useRef<HTMLDivElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const isScrolledToBottom = useRef(true);
 
   useEffect(() => {
     const savedMode = localStorage.getItem(`chat-mode-${sessionId}`) as 'rag' | 'general';
@@ -44,7 +46,7 @@ export default function ChatSessionPage() {
       setLoading(false);
     }).catch(err => {
       console.error(err);
-      setError('Failed to load session history.');
+      setError(ErrorHandler.handle(err));
       setLoading(false);
     });
 
@@ -57,10 +59,17 @@ export default function ChatSessionPage() {
   }, [sessionId]);
 
   useEffect(() => {
-    if (scrollRef.current) {
+    if (scrollRef.current && isScrolledToBottom.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages, streamingContent, isStreaming]);
+
+  const handleScroll = () => {
+    if (scrollRef.current) {
+      const { scrollTop, scrollHeight, clientHeight } = scrollRef.current;
+      isScrolledToBottom.current = scrollHeight - scrollTop - clientHeight < 50;
+    }
+  };
 
   const handleCopy = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
@@ -92,7 +101,7 @@ export default function ChatSessionPage() {
         setMessages(prev => [...prev, { id: `bot-${Date.now()}`, sessionId, role: 'assistant', content: answer, createdAt: new Date().toISOString() }]);
       } catch (err: any) {
         console.error(err);
-        setMessages(prev => [...prev, { id: `err-${Date.now()}`, sessionId, role: 'assistant', content: `**Error:** ${err.message || 'Failed to get a response.'}`, createdAt: new Date().toISOString() }]);
+        setMessages(prev => [...prev, { id: `err-${Date.now()}`, sessionId, role: 'assistant', content: `**Error:** ${ErrorHandler.handle(err)}`, createdAt: new Date().toISOString() }]);
       } finally {
         setIsStreaming(false);
       }
@@ -124,7 +133,7 @@ export default function ChatSessionPage() {
           console.error(err);
           setIsStreaming(false);
           abortControllerRef.current = null;
-          setMessages(prev => [...prev, { id: `err-${Date.now()}`, sessionId, role: 'assistant', content: `**Streaming Error:** ${err.message || 'Connection lost.'}`, createdAt: new Date().toISOString() }]);
+          setMessages(prev => [...prev, { id: `err-${Date.now()}`, sessionId, role: 'assistant', content: `**Streaming Error:** ${ErrorHandler.handle(err)}`, createdAt: new Date().toISOString() }]);
         },
         abortControllerRef.current.signal
       );
@@ -159,6 +168,70 @@ export default function ChatSessionPage() {
     );
   }
 
+  // Custom Markdown Components for premium rendering
+  const MarkdownComponents: Components = {
+    h1: ({ node, ...props }) => <h1 className="text-2xl font-heading font-bold mt-6 mb-4 text-primary" {...props} />,
+    h2: ({ node, ...props }) => <h2 className="text-xl font-heading font-semibold mt-5 mb-3 text-primary/90" {...props} />,
+    h3: ({ node, ...props }) => {
+      // Special styling for "Sources" header
+      if (props.children === 'Sources') {
+        return (
+          <div className="flex items-center gap-2 mt-8 mb-4 pb-2 border-b border-border/50">
+            <span className="bg-primary/20 text-primary px-2 py-1 rounded text-xs font-mono font-bold uppercase tracking-wider">References</span>
+          </div>
+        );
+      }
+      return <h3 className="text-lg font-heading font-medium mt-4 mb-2" {...props} />;
+    },
+    p: ({ node, ...props }) => <p className="mb-4 leading-relaxed text-foreground/90 last:mb-0" {...props} />,
+    ul: ({ node, ...props }) => <ul className="list-disc pl-6 mb-4 space-y-2 text-foreground/90" {...props} />,
+    ol: ({ node, ...props }) => <ol className="list-decimal pl-6 mb-4 space-y-2 text-foreground/90" {...props} />,
+    li: ({ node, ...props }) => {
+      // Style Citations like [Source 1] Document.pdf
+      const content = String(props.children);
+      if (content.includes('[Source')) {
+        return (
+          <li className="bg-muted/30 border border-border/50 rounded p-3 mb-2 list-none flex items-start gap-3">
+            <div className="w-5 h-5 mt-0.5 shrink-0 bg-primary/20 text-primary flex items-center justify-center rounded text-xs font-bold font-mono">#</div>
+            <div className="text-sm text-foreground/80 font-medium" {...props} />
+          </li>
+        );
+      }
+      return <li {...props} />;
+    },
+    table: ({ node, ...props }) => (
+      <div className="overflow-x-auto my-6 border border-border rounded">
+        <table className="w-full text-sm text-left" {...props} />
+      </div>
+    ),
+    th: ({ node, ...props }) => <th className="bg-muted px-4 py-3 font-heading font-semibold text-foreground/90" {...props} />,
+    td: ({ node, ...props }) => <td className="px-4 py-3 border-t border-border/50 text-foreground/80" {...props} />,
+    a: ({ node, ...props }) => <a className="text-primary hover:underline underline-offset-4 decoration-primary/50" {...props} />,
+    code: ({ node, inline, className, children, ...props }: any) => {
+      const match = /language-(\w+)/.exec(className || '');
+      if (!inline && match) {
+        return (
+          <div className="relative group/code my-4">
+            <div className="absolute top-0 right-0 p-2 opacity-0 group-hover/code:opacity-100 transition-opacity z-10">
+              <button 
+                onClick={() => navigator.clipboard.writeText(String(children).replace(/\n$/, ''))}
+                className="bg-muted hover:bg-background border border-border p-1.5 rounded text-muted-foreground hover:text-foreground transition-colors shadow-sm"
+                title="Copy Code"
+              >
+                <Copy className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <code className={`${className} block overflow-x-auto p-4 rounded bg-[#0d1117] border border-border/50 text-sm`} {...props}>
+              {children}
+            </code>
+          </div>
+        );
+      }
+      return <code className="bg-muted/50 text-primary px-1.5 py-0.5 rounded text-sm font-mono" {...props}>{children}</code>;
+    },
+    pre: ({ node, ...props }) => <pre className="m-0 p-0 bg-transparent" {...props} />
+  };
+
   return (
     <div className="flex flex-col h-[calc(100vh-8rem)] relative">
       <div className="flex items-center justify-between pb-4 border-b border-border mb-4 shrink-0">
@@ -169,7 +242,7 @@ export default function ChatSessionPage() {
         <span className="font-mono text-xs text-muted-foreground opacity-50 hidden md:inline-block">ID: {sessionId}</span>
       </div>
       
-      <div className="flex-1 overflow-y-auto space-y-8 pr-4 pb-12" ref={scrollRef}>
+      <div className="flex-1 overflow-y-auto space-y-8 pr-4 pb-12" ref={scrollRef} onScroll={handleScroll}>
         {messages.length === 0 && !isStreaming && (
           <div className="flex flex-col items-center justify-center h-full text-center space-y-4">
             <Bot className="w-16 h-16 text-muted-foreground/30" />
@@ -181,51 +254,47 @@ export default function ChatSessionPage() {
         )}
 
         {messages.map((msg, index) => (
-          <div key={`${msg.id}-${index}`} className={`flex gap-4 ${msg.role === 'user' ? 'justify-end' : 'justify-start'} group`}>
+          <div key={`${msg.id}-${index}`} className={`flex gap-4 ${msg.role === 'user' ? 'justify-end' : 'justify-start'} group mb-8`}>
             {msg.role === 'assistant' && (
-              <div className="w-8 h-8 shrink-0 bg-primary/10 border border-primary/30 flex items-center justify-center mt-1">
+              <div className="w-8 h-8 shrink-0 bg-primary/10 border border-primary/20 flex items-center justify-center mt-1 rounded shadow-sm">
                 <Bot className="w-4 h-4 text-primary" />
               </div>
             )}
             
-            <div className={`relative max-w-[85%] md:max-w-[75%] p-5 ${msg.role === 'user' ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-card border border-border shadow-sm'}`}>
+            <div className={`relative max-w-[90%] md:max-w-[80%] p-5 rounded-2xl ${msg.role === 'user' ? 'bg-primary text-primary-foreground shadow-sm rounded-br-sm' : 'bg-card border border-border/50 shadow-sm rounded-bl-sm'}`}>
               {msg.role === 'user' ? (
-                <div className="font-sans whitespace-pre-wrap">{msg.content}</div>
+                <div className="font-sans whitespace-pre-wrap text-[15px] leading-relaxed">{msg.content}</div>
               ) : (
-                <div className="prose prose-invert max-w-none font-sans prose-pre:font-mono prose-pre:bg-muted prose-pre:border prose-pre:border-border text-sm leading-relaxed">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>{msg.content}</ReactMarkdown>
+                <div className="font-sans text-[15px] max-w-none">
+                  <ReactMarkdown components={MarkdownComponents} remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>{msg.content}</ReactMarkdown>
                 </div>
               )}
 
               {/* Actions for Assistant */}
               {msg.role === 'assistant' && (
-                <button 
-                  onClick={() => handleCopy(msg.content, msg.id)}
-                  className="absolute -right-10 top-0 p-2 text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity"
-                  title="Copy Response"
-                >
-                  {copiedId === msg.id ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
-                </button>
+                <div className="absolute -bottom-10 right-0 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button 
+                    onClick={() => handleCopy(msg.content, msg.id)}
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 bg-card border border-border rounded text-xs font-mono text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shadow-sm"
+                  >
+                    {copiedId === msg.id ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedId === msg.id ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
               )}
             </div>
-            
-            {msg.role === 'user' && (
-              <div className="w-8 h-8 shrink-0 bg-secondary flex items-center justify-center border border-border mt-1">
-                <User className="w-4 h-4 text-secondary-foreground" />
-              </div>
-            )}
           </div>
         ))}
         
         {isStreaming && (
-          <div className="flex gap-4 justify-start group">
-            <div className="w-8 h-8 shrink-0 bg-primary/10 border border-primary/30 flex items-center justify-center mt-1">
+          <div className="flex gap-4 justify-start group mb-8">
+            <div className="w-8 h-8 shrink-0 bg-primary/10 border border-primary/20 flex items-center justify-center mt-1 rounded shadow-sm">
               <Bot className="w-4 h-4 text-primary animate-pulse" />
             </div>
-            <div className="max-w-[85%] md:max-w-[75%] p-5 bg-card border border-border border-l-2 border-l-primary shadow-[0_0_15px_rgba(255,87,34,0.1)] relative">
-              <div className="prose prose-invert max-w-none font-sans prose-pre:font-mono prose-pre:bg-muted prose-pre:border prose-pre:border-border text-sm leading-relaxed">
+            <div className="max-w-[90%] md:max-w-[80%] p-5 bg-card border border-border/50 border-l-2 border-l-primary shadow-lg rounded-2xl rounded-bl-sm relative">
+              <div className="font-sans text-[15px] max-w-none">
                 {streamingContent ? (
-                  <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>{streamingContent + ' ▍'}</ReactMarkdown>
+                  <ReactMarkdown components={MarkdownComponents} remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>{streamingContent + ' ▍'}</ReactMarkdown>
                 ) : (
                   <span className="flex items-center gap-2 text-muted-foreground font-mono text-sm">
                     <Loader2 className="w-4 h-4 animate-spin" /> Thinking...
@@ -252,10 +321,10 @@ export default function ChatSessionPage() {
             onChange={e => setInput(e.target.value)}
             disabled={isStreaming}
             placeholder={mode === 'rag' ? "Query your knowledge base..." : "Ask the AI anything..."} 
-            className="flex-1 bg-input border border-border px-4 py-3 font-mono focus:outline-none focus:border-primary disabled:opacity-50"
+            className="flex-1 bg-input border border-border px-5 py-3.5 font-sans rounded-l-md focus:outline-none focus:border-primary disabled:opacity-50"
             autoFocus
           />
-          <Button type="submit" disabled={isStreaming || !input.trim()} className="h-auto px-6 rounded-none bg-primary text-primary-foreground hover:bg-primary/90">
+          <Button type="submit" disabled={isStreaming || !input.trim()} className="h-auto px-8 rounded-r-md rounded-l-none bg-primary text-primary-foreground hover:bg-primary/90">
             <Send className="w-4 h-4" />
           </Button>
         </form>

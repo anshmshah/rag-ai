@@ -1,6 +1,7 @@
 import { API_BASE_URL } from '@/config/env';
 import { ApiClient } from './api';
 import { Message } from '@/types/backend';
+import { AppError, ErrorHandler } from '@/utils/ErrorHandler';
 
 export class ChatService {
   static streamChat(
@@ -24,8 +25,8 @@ export class ChatService {
       signal
     }).then(async response => {
       if (!response.ok) {
-        const text = await response.text().catch(() => '');
-        throw new Error(`Streaming failed: ${response.status} ${text}`);
+        const msg = ErrorHandler.getFriendlyMessage(response.status);
+        throw new AppError(`Streaming failed`, msg, response.status);
       }
       
       const reader = response.body?.getReader();
@@ -35,13 +36,17 @@ export class ChatService {
       let buffer = '';
       let isFinalMode = false;
       let finalMarkdown = '';
+      let isCompleted = false;
 
       const processLine = (line: string) => {
         if (!line.startsWith('data: ')) return;
         const data = line.slice(6);
         
         if (data === '[DONE]') {
-          onComplete(isFinalMode ? finalMarkdown.trim() : null);
+          if (!isCompleted) {
+            isCompleted = true;
+            onComplete(isFinalMode ? finalMarkdown.trim() : null);
+          }
           return;
         }
 
@@ -60,7 +65,10 @@ export class ChatService {
       while (true) {
         const { done, value } = await reader.read();
         if (done) {
-          onComplete(isFinalMode ? finalMarkdown.trim() : null);
+          if (!isCompleted) {
+            isCompleted = true;
+            onComplete(isFinalMode ? finalMarkdown.trim() : null);
+          }
           break;
         }
         
@@ -76,7 +84,6 @@ export class ChatService {
       }
     }).catch(err => {
       if (err.name === 'AbortError') {
-        console.log('Stream aborted');
         onComplete(null);
       } else {
         onError(err);

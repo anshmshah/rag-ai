@@ -1,4 +1,5 @@
 import { API_BASE_URL } from '@/config/env';
+import { AppError, ErrorHandler } from '@/utils/ErrorHandler';
 export class ApiClient {
   static get token() {
     if (typeof window !== 'undefined') {
@@ -23,7 +24,10 @@ export class ApiClient {
       headers: this.headers,
       cache: 'no-store' // Fix: prevent browser/Next.js from heavily caching API GET responses
     });
-    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+    if (!res.ok) {
+      const msg = ErrorHandler.getFriendlyMessage(res.status);
+      throw new AppError(`HTTP ${res.status}`, msg, res.status);
+    }
     return res.json();
   }
 
@@ -39,7 +43,10 @@ export class ApiClient {
       headers,
       body: isFormData ? body : JSON.stringify(body),
     });
-    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+    if (!res.ok) {
+      const msg = ErrorHandler.getFriendlyMessage(res.status);
+      throw new AppError(`HTTP ${res.status}`, msg, res.status);
+    }
     return res.json();
   }
 
@@ -49,7 +56,10 @@ export class ApiClient {
       headers: this.headers,
       body: JSON.stringify(body),
     });
-    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+    if (!res.ok) {
+      const msg = ErrorHandler.getFriendlyMessage(res.status);
+      throw new AppError(`HTTP ${res.status}`, msg, res.status);
+    }
     return res.json();
   }
 
@@ -58,7 +68,10 @@ export class ApiClient {
       method: 'DELETE',
       headers: this.headers,
     });
-    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+    if (!res.ok) {
+      const msg = ErrorHandler.getFriendlyMessage(res.status);
+      throw new AppError(`HTTP ${res.status}`, msg, res.status);
+    }
     return res.json();
   }
 }
