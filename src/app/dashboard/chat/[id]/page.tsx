@@ -186,18 +186,18 @@ export default function ChatSessionPage() {
     p: ({ node, ...props }) => <p className="mb-4 leading-relaxed text-foreground/90 last:mb-0" {...props} />,
     ul: ({ node, ...props }) => <ul className="list-disc pl-6 mb-4 space-y-2 text-foreground/90" {...props} />,
     ol: ({ node, ...props }) => <ol className="list-decimal pl-6 mb-4 space-y-2 text-foreground/90" {...props} />,
-    li: ({ node, ...props }) => {
+    li: ({ node, ref, ...props }) => {
       // Style Citations like [Source 1] Document.pdf
       const content = String(props.children);
       if (content.includes('[Source')) {
         return (
-          <li className="bg-muted/30 border border-border/50 rounded p-3 mb-2 list-none flex items-start gap-3">
+          <li className="bg-muted/30 border border-border/50 rounded p-3 mb-2 list-none flex items-start gap-3" ref={ref}>
             <div className="w-5 h-5 mt-0.5 shrink-0 bg-primary/20 text-primary flex items-center justify-center rounded text-xs font-bold font-mono">#</div>
-            <div className="text-sm text-foreground/80 font-medium" {...props} />
+            <div className="text-sm text-foreground/80 font-medium">{props.children}</div>
           </li>
         );
       }
-      return <li {...props} />;
+      return <li ref={ref} {...props} />;
     },
     table: ({ node, ...props }) => (
       <div className="overflow-x-auto my-6 border border-border rounded">
