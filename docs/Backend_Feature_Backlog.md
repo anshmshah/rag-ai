@@ -27,3 +27,23 @@
 - **Backend limitation**: The `Documents` table only stores `Id`, `UserId`, `FileName`, `FilePath`, and `UploadedAt`. It does not store file sizes or granular chunking status.
 - **Suggested API**: Expand `GET /api/documents` to include `{ size, status, pageCount }` properties.
 - **Frontend impact**: Allows for a richer UI card showing processing status badges and storage consumption metrics.
+
+## Enterprise Health Metrics
+- **Priority**: High
+- **Reason**: The Health Dashboard requires granular telemetry to provide a production-grade monitoring experience.
+- **Backend limitation**: `HealthController.cs` currently only exposes `status`, `timestamp`, and `version`. It lacks granular sub-system health statuses.
+- **Suggested API**: Expand `GET /api/health` to include:
+  - `uptime` (Time since process start)
+  - `memoryUsage` (Process memory telemetry)
+  - `cpuUsage` (Process CPU telemetry)
+  - `PostgreSQL Status` (Database connectivity)
+  - `Qdrant Status` (Vector DB connectivity)
+  - `Groq Status` (LLM connectivity)
+  - `Jina Embeddings Status` (Embeddings provider connectivity)
+  - `Background Worker Status` (Ingestion pipeline health)
+  - `Queue Length` (Jobs pending in processing queue)
+  - `Build SHA` & `Git Commit` (For version tracking)
+  - `Deployment Timestamp` (For uptime tracking)
+  - `Application Environment` (Development, Staging, Production)
+  - `Database Response Time` (Internal latency)
+- **Frontend impact**: Allows the dashboard to render individual service cards, uptime metrics, and precise bottleneck indicators rather than a single generic 'Healthy' badge.

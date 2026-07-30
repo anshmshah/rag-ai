@@ -14,13 +14,8 @@ function SystemHealthWidget() {
       .catch(() => setHealth({
         status: 'Offline',
         version: 'Unknown',
-        environment: 'Unknown',
-        latencyMs: 0,
-        components: {
-          database: 'Unreachable',
-          vectorDb: 'Unreachable',
-          aiProvider: 'Unreachable'
-        }
+        timestamp: new Date().toISOString(),
+        latencyMs: 0
       }));
   }, []);
 
@@ -44,14 +39,8 @@ function SystemHealthWidget() {
         <span className="text-muted-foreground">API Latency</span>
         <span className="text-right text-foreground">{isOnline ? `${health.latencyMs}ms` : '--'}</span>
         
-        <span className="text-muted-foreground">Database</span>
-        <span className="text-right text-foreground truncate">{health.components.database}</span>
-        
-        <span className="text-muted-foreground">Vector Store</span>
-        <span className="text-right text-foreground truncate">{health.components.vectorDb}</span>
-        
-        <span className="text-muted-foreground">AI Engine</span>
-        <span className="text-right text-foreground truncate">{health.components.aiProvider}</span>
+        <span className="text-muted-foreground">Version</span>
+        <span className="text-right text-foreground truncate">{health.version}</span>
       </div>
     </div>
   );

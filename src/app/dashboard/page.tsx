@@ -65,7 +65,7 @@ export default function DashboardOverview() {
         {[
           { label: "Total Documents", value: docs.length.toString(), icon: FileText, color: "text-primary" },
           { label: "Active Sessions", value: sessions.length.toString(), icon: MessageSquare, color: "text-foreground" },
-          { label: "Vector DB Status", value: health?.status === 'Healthy' ? "Optimal" : (health?.components?.vectorDb || "Unknown"), icon: Database, color: health?.status === 'Healthy' ? "text-green-500" : "text-destructive" },
+          { label: "System Status", value: health?.status || "Unknown", icon: Database, color: health?.status === 'Healthy' ? "text-green-500" : "text-destructive" },
           { label: "Avg Response (TTFT)", value: health?.latencyMs ? `${health.latencyMs}ms` : '--', icon: Zap, color: "text-primary" },
         ].map(stat => (
           <div key={stat.label} className="p-6 border border-border bg-card flex flex-col gap-4">
