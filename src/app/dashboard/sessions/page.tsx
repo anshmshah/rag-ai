@@ -59,8 +59,14 @@ export default function SessionsPage() {
       setSessions(prev => [created, ...prev]);
       setShowCreate(false);
       setNewTitle('');
+      toast.success('Session created');
     } catch (err: any) {
-      toast.error('Failed to create session: ' + ErrorHandler.handle(err));
+      const msg = ErrorHandler.handle(err);
+      if (msg === 'Conflict') {
+        toast.error('A session with this name already exists.');
+      } else {
+        toast.error('Failed to create session: ' + msg);
+      }
     } finally {
       setCreating(false);
     }
@@ -73,8 +79,14 @@ export default function SessionsPage() {
       await SessionService.renameSession(renameTarget.id, renameTitle.trim());
       setSessions(prev => prev.map(s => s.id === renameTarget.id ? { ...s, title: renameTitle.trim() } : s));
       setRenameTarget(null);
+      toast.success('Session renamed');
     } catch (err: any) {
-      toast.error('Failed to rename session: ' + ErrorHandler.handle(err));
+      const msg = ErrorHandler.handle(err);
+      if (msg === 'Conflict') {
+        toast.error('A session with this name already exists.');
+      } else {
+        toast.error('Failed to rename session: ' + msg);
+      }
     } finally {
       setRenaming(false);
     }
@@ -87,6 +99,7 @@ export default function SessionsPage() {
       await SessionService.deleteSession(deleteTarget.id);
       setSessions(prev => prev.filter(s => s.id !== deleteTarget.id));
       setDeleteTarget(null);
+      toast.success('Session deleted');
     } catch (err: any) {
       toast.error('Failed to delete session: ' + ErrorHandler.handle(err));
     } finally {

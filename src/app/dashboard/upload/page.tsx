@@ -7,6 +7,7 @@ import { DocumentService } from '@/services/DocumentService';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ErrorHandler } from '@/utils/ErrorHandler';
+import toast from 'react-hot-toast';
 
 export default function UploadPage() {
   const router = useRouter();
@@ -71,6 +72,7 @@ export default function UploadPage() {
             if (intervalRef.current) clearInterval(intervalRef.current);
             setSuccess(true);
             setUploading(false);
+            toast.success('Document uploaded');
           } else if (status.state === 3) { // Failed
             if (intervalRef.current) clearInterval(intervalRef.current);
             setErrorType('backend');
@@ -88,9 +90,9 @@ export default function UploadPage() {
     } catch (err: any) {
       setUploading(false);
       const msg = ErrorHandler.handle(err);
-      if (err.status === 409 || msg.toLowerCase().includes('already exists') || msg.toLowerCase().includes('conflict')) {
+      if (msg === 'Conflict') {
         setErrorType('duplicate');
-        setErrorMessage('This document already exists in your knowledge base.');
+        setErrorMessage('This document has already been uploaded.');
       } else {
         setErrorType('backend');
         setErrorMessage(msg);

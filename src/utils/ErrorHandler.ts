@@ -31,7 +31,7 @@ export class ErrorHandler {
     }
 
     // Generic fallback
-    return 'Something went wrong on our servers.';
+    return 'Something unexpected happened. Please try again.';
   }
 
   static getFriendlyMessage(status: number): string {
@@ -40,7 +40,7 @@ export class ErrorHandler {
       case 401: return 'Incorrect email or password.';
       case 403: return 'You don\'t have permission to perform this action.';
       case 404: return 'The requested resource could not be found.';
-      case 409: return 'There is a conflict with the current state.';
+      case 409: return 'Conflict';
       case 413: return 'The file you are trying to upload is too large.';
       case 422: return 'The submitted information is invalid.';
       case 429: return 'Too many requests. Please wait a moment and try again.';
@@ -48,7 +48,7 @@ export class ErrorHandler {
       case 502: return 'The AI provider is temporarily unavailable.';
       case 503: return 'The service is temporarily unavailable.';
       case 504: return 'The request timed out. Please try again.';
-      default: return 'Something went wrong on our servers.';
+      default: return 'Something unexpected happened. Please try again.';
     }
   }
 }

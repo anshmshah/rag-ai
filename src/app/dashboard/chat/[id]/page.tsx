@@ -12,6 +12,7 @@ import rehypeHighlight from 'rehype-highlight';
 import remarkGfm from 'remark-gfm';
 import 'highlight.js/styles/github-dark.css';
 import { ErrorHandler } from '@/utils/ErrorHandler';
+import toast from 'react-hot-toast';
 
 export default function ChatSessionPage() {
   const params = useParams();
@@ -74,6 +75,7 @@ export default function ChatSessionPage() {
   const handleCopy = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
     setCopiedId(id);
+    toast.success('Message copied');
     setTimeout(() => setCopiedId(null), 2000);
   };
 
@@ -214,7 +216,10 @@ export default function ChatSessionPage() {
           <div className="relative group/code my-4">
             <div className="absolute top-0 right-0 p-2 opacity-0 group-hover/code:opacity-100 transition-opacity z-10">
               <button 
-                onClick={() => navigator.clipboard.writeText(String(children).replace(/\n$/, ''))}
+                onClick={() => {
+                  navigator.clipboard.writeText(String(children).replace(/\n$/, ''));
+                  toast.success('Code copied');
+                }}
                 className="bg-muted hover:bg-background border border-border p-1.5 rounded text-muted-foreground hover:text-foreground transition-colors shadow-sm"
                 title="Copy Code"
               >

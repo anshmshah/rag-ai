@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, ServerOff } from 'lucide-react';
 import { useDemoStore } from '@/stores/demoStore';
 import { ErrorHandler } from '@/utils/ErrorHandler';
+import toast from 'react-hot-toast';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -32,18 +33,23 @@ export default function LoginPage() {
     try {
       if (isRegister) {
         await AuthService.register(email, password);
-        setSuccess('Registration successful. Logging you in...');
+        setSuccess('');
+        toast.success('Account created');
         const res = await AuthService.login(email, password);
         login(res.token);
+        toast.success('Logged in successfully');
         router.push('/dashboard');
       } else {
         const res = await AuthService.login(email, password);
         login(res.token);
+        toast.success('Logged in successfully');
         router.push('/dashboard');
       }
     } catch (err: any) {
       const msg = ErrorHandler.handle(err);
-      if (msg.includes('connect to the server') || msg.includes('timed out') || msg.includes('temporarily unavailable')) {
+      if (isRegister && msg === 'Conflict') {
+        setError('An account with this email already exists.');
+      } else if (msg.includes('connect to the server') || msg.includes('timed out') || msg.includes('temporarily unavailable')) {
         setBackendFailed(true);
       } else {
         setError(msg);
