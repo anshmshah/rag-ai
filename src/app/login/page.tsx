@@ -7,6 +7,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { Button } from '@/components/ui/button';
 import { Loader2, ServerOff } from 'lucide-react';
 import { useDemoStore } from '@/stores/demoStore';
+import { ErrorHandler } from '@/utils/ErrorHandler';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -41,10 +42,11 @@ export default function LoginPage() {
         router.push('/dashboard');
       }
     } catch (err: any) {
-      if (err.message.includes('fetch') || err.message.includes('Network') || err.message === 'Failed to fetch') {
+      const msg = ErrorHandler.handle(err);
+      if (msg.includes('connect to the server') || msg.includes('timed out') || msg.includes('temporarily unavailable')) {
         setBackendFailed(true);
       } else {
-        setError(err.message || 'Authentication failed');
+        setError(msg);
       }
     } finally {
       setLoading(false);

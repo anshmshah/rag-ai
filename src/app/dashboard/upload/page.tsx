@@ -6,6 +6,7 @@ import { Upload, File, Loader2, CheckCircle, AlertCircle, ArrowRight, RefreshCcw
 import { DocumentService } from '@/services/DocumentService';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { ErrorHandler } from '@/utils/ErrorHandler';
 
 export default function UploadPage() {
   const router = useRouter();
@@ -78,22 +79,21 @@ export default function UploadPage() {
           }
         } catch (err: any) {
           if (intervalRef.current) clearInterval(intervalRef.current);
-          setErrorType('network');
-          setErrorMessage('Failed to connect to the backend while polling status.');
+          setErrorType('backend');
+          setErrorMessage(ErrorHandler.handle(err));
           setUploading(false);
         }
       }, 1000);
       
     } catch (err: any) {
       setUploading(false);
-      
-      // Look for 409 duplicate
-      if ((err.message && err.message.includes('409')) || err.message.toLowerCase().includes('already exists')) {
+      const msg = ErrorHandler.handle(err);
+      if (err.status === 409 || msg.toLowerCase().includes('already exists') || msg.toLowerCase().includes('conflict')) {
         setErrorType('duplicate');
         setErrorMessage('This document already exists in your knowledge base.');
       } else {
         setErrorType('backend');
-        setErrorMessage(err.message || 'Upload failed due to a backend error.');
+        setErrorMessage(msg);
       }
     }
   };

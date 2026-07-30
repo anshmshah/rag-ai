@@ -32,7 +32,18 @@ export class HealthService {
         }
       };
     } catch (error) {
-      throw error;
+      console.warn('Health check failed, returning degraded status:', error);
+      return {
+        status: 'Degraded',
+        version: 'Unknown',
+        environment: 'Unknown',
+        latencyMs: Math.round(performance.now() - start),
+        components: {
+          database: 'Offline',
+          vectorDb: 'Offline',
+          aiProvider: 'Offline'
+        }
+      };
     }
   }
 }

@@ -7,6 +7,8 @@ import { SessionService } from '@/services/SessionService';
 import { ChatSession } from '@/types/backend';
 import Link from 'next/link';
 import { formatDistanceToNow, format } from 'date-fns';
+import toast from 'react-hot-toast';
+import { ErrorHandler } from '@/utils/ErrorHandler';
 
 export default function SessionsPage() {
   const router = useRouter();
@@ -38,7 +40,7 @@ export default function SessionsPage() {
       const data = await SessionService.getSessions();
       setSessions(data);
     } catch (err: any) {
-      setError(err.message || 'Failed to load sessions.');
+      setError(ErrorHandler.handle(err));
     } finally {
       setLoading(false);
     }
@@ -58,7 +60,7 @@ export default function SessionsPage() {
       setShowCreate(false);
       setNewTitle('');
     } catch (err: any) {
-      alert('Failed to create session: ' + err.message);
+      toast.error('Failed to create session: ' + ErrorHandler.handle(err));
     } finally {
       setCreating(false);
     }
@@ -72,7 +74,7 @@ export default function SessionsPage() {
       setSessions(prev => prev.map(s => s.id === renameTarget.id ? { ...s, title: renameTitle.trim() } : s));
       setRenameTarget(null);
     } catch (err: any) {
-      alert('Failed to rename session: ' + err.message);
+      toast.error('Failed to rename session: ' + ErrorHandler.handle(err));
     } finally {
       setRenaming(false);
     }
@@ -86,7 +88,7 @@ export default function SessionsPage() {
       setSessions(prev => prev.filter(s => s.id !== deleteTarget.id));
       setDeleteTarget(null);
     } catch (err: any) {
-      alert('Failed to delete session: ' + err.message);
+      toast.error('Failed to delete session: ' + ErrorHandler.handle(err));
     } finally {
       setDeleting(false);
     }
