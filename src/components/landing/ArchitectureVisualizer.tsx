@@ -22,7 +22,7 @@ const pipeline = [
 
 export default function ArchitectureVisualizer() {
   return (
-    <section className="py-24 bg-background relative z-10 border-t border-border">
+    <section id="architecture" className="py-24 bg-background relative z-10 border-t border-border">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <h2 className="font-heading text-4xl font-bold mb-4">High-Velocity RAG Architecture</h2>

@@ -59,10 +59,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <div className="flex h-screen bg-background overflow-hidden">
       {/* Sidebar */}
       <aside className="w-64 border-r border-border bg-sidebar flex flex-col">
-        <div className="h-16 flex items-center px-6 border-b border-border">
-          <div className="w-6 h-6 bg-primary mr-3" />
+        <Link href="/" className="h-16 flex items-center px-6 border-b border-border hover:bg-sidebar-accent/50 transition-colors focus:outline-none focus:bg-sidebar-accent/50" title="Return to Product Site">
+          <div className="w-6 h-6 bg-primary mr-3 rounded-sm" />
           <span className="font-heading font-bold tracking-tight text-sidebar-foreground">KineticLogic</span>
-        </div>
+        </Link>
         
         <nav className="flex-1 py-6 px-4 space-y-1">
           {navItems.map(item => {
