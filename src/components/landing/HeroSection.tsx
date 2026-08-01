@@ -22,10 +22,19 @@ const fadeUp: Variants = {
 };
 
 export default function HeroSection() {
-  const [mounted, setMounted] = useState(false);
+  const [particles, setParticles] = useState<{id: number, x: number, y: number, op: number, targetY: number, dur: number}[]>([]);
 
   useEffect(() => {
-    setMounted(true);
+    const p = Array.from({ length: 20 }).map((_, i) => ({
+      id: i,
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      op: Math.random() * 0.5 + 0.2,
+      targetY: Math.random() * -200,
+      dur: Math.random() * 10 + 10
+    }));
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setParticles(p);
   }, []);
 
   return (
@@ -33,21 +42,21 @@ export default function HeroSection() {
       {/* Animated Particles Background */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/10 rounded-full blur-[120px]" />
-        {mounted && [...Array(20)].map((_, i) => (
+        {particles.map((p) => (
           <motion.div
-            key={i}
+            key={p.id}
             className="absolute w-1 h-1 bg-primary rounded-full"
             initial={{
-              x: Math.random() * window.innerWidth,
-              y: Math.random() * window.innerHeight,
-              opacity: Math.random() * 0.5 + 0.2
+              x: p.x,
+              y: p.y,
+              opacity: p.op
             }}
             animate={{
-              y: [null, Math.random() * -200],
+              y: [null, p.targetY],
               opacity: [null, 0]
             }}
             transition={{
-              duration: Math.random() * 10 + 10,
+              duration: p.dur,
               repeat: Infinity,
               ease: "linear"
             }}
