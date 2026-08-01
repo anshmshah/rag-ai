@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { DocumentService } from '@/services/DocumentService';
 import { Document } from '@/types/backend';
-import { FileText, Search, AlertCircle, ArrowRight, Eye, Download, Trash2, X } from 'lucide-react';
+import { FileText, Search, AlertCircle, ArrowRight, Eye, Download, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 import DocumentPreviewModal from '@/components/dashboard/DocumentPreviewModal';
@@ -93,7 +93,7 @@ export default function DocumentsPage() {
     try {
       const url = await DocumentService.getDocumentPreviewUrl(doc.id);
       setPreviewUrl(url);
-    } catch (err) {
+    } catch {
       toast.error('Failed to load document preview.');
       setPreviewDoc(null);
     } finally {
@@ -112,7 +112,7 @@ export default function DocumentsPage() {
       toast.loading(`Downloading ${doc.fileName}...`, { id: 'download' });
       await DocumentService.downloadDocument(doc.id, doc.fileName);
       toast.success('Download complete.', { id: 'download' });
-    } catch (err) {
+    } catch {
       toast.error('Failed to download document.', { id: 'download' });
     }
   };
@@ -125,7 +125,7 @@ export default function DocumentsPage() {
       toast.success(`${deleteDoc.fileName} deleted successfully.`);
       setDocuments(prev => prev.filter(d => d.id !== deleteDoc.id));
       setDeleteDoc(null);
-    } catch (err) {
+    } catch {
       toast.error('Failed to delete document.');
     } finally {
       setIsDeleting(false);
@@ -138,68 +138,67 @@ export default function DocumentsPage() {
         <h1 className="font-heading text-3xl font-bold">Knowledge Base</h1>
         
         <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
-          <div className="relative w-full md:w-auto">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <div className="relative w-full sm:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
             <input 
               type="text" 
-              placeholder="Search documents..." 
+              placeholder="Filter by filename..." 
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Search documents"
-              className="w-full md:w-64 h-10 pl-10 pr-4 border border-border/50 bg-input focus:border-primary focus:outline-none focus-visible:ring-1 focus-visible:ring-primary text-sm font-mono transition-colors rounded-lg"
+              onChange={e => setSearchQuery(e.target.value)}
+              aria-label="Filter documents by filename"
+              className="w-full pl-9 pr-4 py-2 bg-input border border-border/50 text-sm font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors rounded-lg"
             />
           </div>
-          
+
           <select 
             value={sortOption}
             onChange={(e) => setSortOption(e.target.value as SortOption)}
             aria-label="Sort documents"
-            className="w-full sm:w-auto h-10 px-3 border border-border/50 bg-input focus:border-primary focus:outline-none focus-visible:ring-1 focus-visible:ring-primary text-sm font-mono transition-colors cursor-pointer rounded-lg"
+            className="w-full sm:w-auto px-3 py-2 border border-border/50 bg-input focus:outline-none focus-visible:ring-2 focus-visible:ring-primary text-sm font-mono transition-colors cursor-pointer rounded-lg"
           >
             <option value="newest">Newest First</option>
             <option value="oldest">Oldest First</option>
             <option value="az">Alphabetical (A-Z)</option>
           </select>
+
+          <Link 
+            href="/dashboard/upload" 
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 bg-primary text-primary-foreground font-mono text-sm hover:bg-primary/90 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary rounded-lg shrink-0"
+          >
+            Upload Document
+          </Link>
         </div>
       </div>
 
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[...Array(6)].map((_, i) => (
-            <div key={i} className="border border-border/50 bg-card p-6 flex flex-col gap-4 animate-pulse rounded-2xl shadow-sm">
-              <div className="flex justify-between">
-                <div className="w-10 h-10 bg-muted rounded" />
-                <div className="w-20 h-4 bg-muted rounded" />
-              </div>
-              <div className="w-3/4 h-6 bg-muted rounded" />
-              <div className="w-1/2 h-4 bg-muted rounded mt-2" />
-            </div>
+          {[1, 2, 3, 4, 5, 6].map(i => (
+            <div key={i} className="border border-border/50 bg-card p-6 h-40 animate-pulse rounded-2xl shadow-sm" />
           ))}
         </div>
       ) : error ? (
-        <div className="border border-destructive/20 bg-destructive/5 p-16 flex flex-col items-center text-center">
-          <AlertCircle className="w-12 h-12 text-destructive mb-4" />
-          <h2 className="font-heading text-xl font-bold mb-2 text-foreground">Unable to Load Documents</h2>
-          <p className="text-muted-foreground text-sm font-mono max-w-md mb-6">{error}</p>
+        <div role="alert" className="border border-border/50 bg-card p-12 flex flex-col items-center text-center space-y-4 rounded-2xl shadow-sm">
+          <AlertCircle className="w-12 h-12 text-destructive" />
+          <p className="font-mono text-muted-foreground">{error}</p>
           <button 
             onClick={fetchDocuments}
-            className="px-6 py-2 bg-primary text-primary-foreground font-mono text-sm hover:bg-primary/90 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
+            className="px-6 py-2 bg-primary text-primary-foreground font-mono text-sm hover:bg-primary/90 transition-colors rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             Retry Connection
           </button>
         </div>
       ) : documents.length === 0 ? (
-        <div className="border border-border/50 bg-card p-16 flex flex-col items-center text-center rounded-2xl shadow-sm">
-          <div className="w-16 h-16 bg-primary/10 flex items-center justify-center mb-6">
-            <span className="text-3xl">📄</span>
+        <div className="border border-border/50 bg-card p-16 flex flex-col items-center text-center space-y-4 rounded-2xl shadow-sm">
+          <div className="w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center text-muted-foreground">
+            <FileText className="w-8 h-8" />
           </div>
-          <h2 className="font-heading text-2xl font-bold mb-3">No documents uploaded yet.</h2>
-          <p className="text-muted-foreground text-sm font-mono mb-8 max-w-md">
-            Upload your first PDF to begin building your knowledge base and unlocking RAG capabilities.
+          <h2 className="font-heading text-xl font-bold">No Documents Ingested</h2>
+          <p className="font-mono text-sm text-muted-foreground max-w-md">
+            Your vector database index is empty. Upload enterprise documents to ground AI responses.
           </p>
           <Link 
-            href="/dashboard/upload"
-            className="flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-mono text-sm hover:bg-primary/90 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
+            href="/dashboard/upload" 
+            className="flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-mono text-sm hover:bg-primary/90 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary rounded-lg"
           >
             Upload Document <ArrowRight className="w-4 h-4" />
           </Link>
@@ -207,7 +206,7 @@ export default function DocumentsPage() {
       ) : filteredAndSortedDocs.length === 0 ? (
         <div className="p-16 flex flex-col items-center text-center border border-border/50 border-dashed rounded-2xl">
           <h2 className="font-heading text-lg font-bold mb-2">No results found</h2>
-          <p className="text-muted-foreground text-sm font-mono">No documents match your search query "{searchQuery}".</p>
+          <p className="text-muted-foreground text-sm font-mono">No documents match your search query &ldquo;{searchQuery}&rdquo;.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -232,25 +231,28 @@ export default function DocumentsPage() {
                 <p className="text-xs font-mono text-muted-foreground truncate">
                   {new Date(doc.uploadedAt).toLocaleDateString()}
                 </p>
-                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
                   <button 
                     onClick={() => handlePreview(doc)}
-                    className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded transition-colors"
-                    title="Preview Document"
+                    className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    title={`Preview ${doc.fileName}`}
+                    aria-label={`Preview ${doc.fileName}`}
                   >
                     <Eye className="w-4 h-4" />
                   </button>
                   <button 
                     onClick={() => handleDownload(doc)}
-                    className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded transition-colors"
-                    title="Download PDF"
+                    className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    title={`Download ${doc.fileName}`}
+                    aria-label={`Download ${doc.fileName}`}
                   >
                     <Download className="w-4 h-4" />
                   </button>
                   <button 
                     onClick={() => setDeleteDoc(doc)}
-                    className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded transition-colors"
-                    title="Delete Document"
+                    className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
+                    title={`Delete ${doc.fileName}`}
+                    aria-label={`Delete ${doc.fileName}`}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -263,24 +265,30 @@ export default function DocumentsPage() {
 
       {/* Delete Confirmation Modal */}
       {deleteDoc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-card border border-border/50 shadow-2xl max-w-md w-full p-6 animate-in zoom-in-95 duration-200 rounded-2xl">
-            <h3 className="font-heading text-xl font-bold mb-2">Delete Document?</h3>
-            <p className="text-muted-foreground font-mono text-sm mb-6">
-              Are you sure you want to delete <span className="font-bold text-foreground">"{deleteDoc.fileName}"</span>? This action cannot be undone, and the document will be removed from your vector database immediately.
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-dialog-title"
+          aria-describedby="delete-dialog-desc"
+        >
+          <div className="bg-card border border-border/50 shadow-2xl max-w-md w-full p-6 animate-in zoom-in-95 duration-200 rounded-2xl focus:outline-none" tabIndex={-1}>
+            <h3 id="delete-dialog-title" className="font-heading text-xl font-bold mb-2">Delete Document?</h3>
+            <p id="delete-dialog-desc" className="text-muted-foreground font-mono text-sm mb-6">
+              Are you sure you want to delete <span className="font-bold text-foreground">&ldquo;{deleteDoc.fileName}&rdquo;</span>? This action cannot be undone, and the document will be removed from your vector database immediately.
             </p>
             <div className="flex items-center justify-end gap-3">
               <button 
                 onClick={() => setDeleteDoc(null)}
                 disabled={isDeleting}
-                className="px-4 py-2 border border-border/50 hover:bg-muted text-sm font-mono transition-colors rounded-lg disabled:opacity-50"
+                className="px-4 py-2 border border-border/50 hover:bg-muted text-sm font-mono transition-colors rounded-lg disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Cancel
               </button>
               <button 
                 onClick={handleDelete}
                 disabled={isDeleting}
-                className="px-4 py-2 bg-destructive text-destructive-foreground text-sm font-mono hover:bg-destructive/90 transition-colors rounded-lg disabled:opacity-50"
+                className="px-4 py-2 bg-destructive text-destructive-foreground text-sm font-mono hover:bg-destructive/90 transition-colors rounded-lg disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
               >
                 {isDeleting ? 'Deleting...' : 'Delete'}
               </button>

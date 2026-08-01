@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { FileText, X } from 'lucide-react';
 
@@ -19,9 +19,14 @@ export default function DocumentPreviewModal({
   previewUrl,
   loading,
 }: DocumentPreviewModalProps) {
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
+      setTimeout(() => {
+        closeBtnRef.current?.focus();
+      }, 50);
     } else {
       document.body.style.overflow = '';
     }
@@ -50,7 +55,8 @@ export default function DocumentPreviewModal({
       aria-labelledby="document-preview-title"
     >
       <div 
-        className="bg-card border border-border/50 shadow-2xl w-full max-w-5xl h-full max-h-[90vh] flex flex-col animate-in slide-in-from-bottom-4 duration-300 rounded-2xl overflow-hidden"
+        className="bg-card border border-border/50 shadow-2xl w-full max-w-5xl h-full max-h-[90vh] flex flex-col animate-in slide-in-from-bottom-4 duration-300 rounded-2xl overflow-hidden focus:outline-none"
+        tabIndex={-1}
       >
         <div className="flex items-center justify-between p-4 border-b border-border/50 bg-muted/20">
           <div className="flex items-center gap-3">
@@ -60,8 +66,9 @@ export default function DocumentPreviewModal({
             </h3>
           </div>
           <button
+            ref={closeBtnRef}
             onClick={onClose}
-            className="p-2 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors rounded-lg focus-visible:ring-2 focus-visible:ring-primary"
+            className="p-2 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Close document preview"
           >
             <X className="w-5 h-5" />

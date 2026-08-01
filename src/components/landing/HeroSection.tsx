@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, Variants } from 'framer-motion';
+import { motion, Variants, useReducedMotion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { buttonVariants } from '@/components/ui/button';
@@ -22,27 +22,28 @@ const fadeUp: Variants = {
 };
 
 export default function HeroSection() {
+  const shouldReduceMotion = useReducedMotion();
   const [particles, setParticles] = useState<{id: number, x: number, y: number, op: number, targetY: number, dur: number}[]>([]);
 
   useEffect(() => {
+    if (shouldReduceMotion) return;
     const p = Array.from({ length: 20 }).map((_, i) => ({
       id: i,
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight,
+      x: Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1200),
+      y: Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 800),
       op: Math.random() * 0.5 + 0.2,
       targetY: Math.random() * -200,
       dur: Math.random() * 10 + 10
     }));
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setParticles(p);
-  }, []);
+  }, [shouldReduceMotion]);
 
   return (
     <section className="relative w-full min-h-[90vh] flex flex-col items-center justify-center text-center px-4 overflow-hidden">
       {/* Animated Particles Background */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+      <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/10 rounded-full blur-[120px]" />
-        {particles.map((p) => (
+        {!shouldReduceMotion && particles.map((p) => (
           <motion.div
             key={p.id}
             className="absolute w-1 h-1 bg-primary rounded-full"

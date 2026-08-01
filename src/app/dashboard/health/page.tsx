@@ -37,7 +37,7 @@ export default function HealthDashboardPage() {
       if (isManual) {
         toast.success('Health status updated.');
       }
-    } catch (err: any) {
+    } catch {
       // Handled by HealthService returning Offline fallback, but just in case
       setError('The Health service is currently unavailable.');
     } finally {
@@ -92,12 +92,12 @@ export default function HealthDashboardPage() {
     return (
       <div className="max-w-4xl mx-auto space-y-6">
         <h1 className="font-heading text-3xl font-bold">System Health</h1>
-        <div className="border border-border/50 bg-card p-12 flex flex-col items-center text-center space-y-4 rounded-2xl shadow-sm">
+        <div role="alert" className="border border-border/50 bg-card p-12 flex flex-col items-center text-center space-y-4 rounded-2xl shadow-sm">
           <AlertTriangle className="w-12 h-12 text-destructive" />
           <p className="font-mono text-muted-foreground">{error}</p>
           <button 
             onClick={() => fetchHealth(true)} 
-            className="px-6 py-2 bg-primary text-primary-foreground font-mono text-sm hover:bg-primary/90 transition-colors"
+            className="px-6 py-2 bg-primary text-primary-foreground font-mono text-sm hover:bg-primary/90 transition-colors rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             Retry
           </button>
@@ -113,7 +113,7 @@ export default function HealthDashboardPage() {
           <h1 className="font-heading text-3xl font-bold flex items-center gap-3">
             System Health
             {!loading && health && (
-              <span className="flex h-3 w-3 relative">
+              <span className="flex h-3 w-3 relative" aria-hidden="true">
                 <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${health.status.toLowerCase().includes('offline') ? 'bg-destructive' : 'bg-green-400'}`}></span>
                 <span className={`relative inline-flex rounded-full h-3 w-3 ${health.status.toLowerCase().includes('offline') ? 'bg-destructive' : 'bg-green-500'}`}></span>
               </span>
@@ -130,7 +130,7 @@ export default function HealthDashboardPage() {
           <button 
             onClick={() => fetchHealth(true)}
             disabled={loading || refreshing}
-            className="flex items-center gap-2 px-4 py-2 border border-border/50 bg-card hover:bg-muted text-sm font-mono transition-colors disabled:opacity-50 rounded-lg"
+            className="flex items-center gap-2 px-4 py-2 border border-border/50 bg-card hover:bg-muted text-sm font-mono transition-colors disabled:opacity-50 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <RefreshCcw className={`w-4 h-4 ${(loading || refreshing) ? 'animate-spin' : ''}`} />
             Refresh

@@ -25,14 +25,20 @@ export default function FAQAndFooter() {
             {faqs.map((faq, i) => (
               <div key={i} className="border border-border/50 bg-background overflow-hidden rounded-2xl shadow-sm">
                 <button 
-                  className="w-full p-6 text-left flex items-center justify-between font-heading text-lg font-bold hover:text-primary transition-colors"
+                  id={`faq-btn-${i}`}
+                  aria-expanded={openIdx === i}
+                  aria-controls={`faq-answer-${i}`}
+                  className="w-full p-6 text-left flex items-center justify-between font-heading text-lg font-bold hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                   onClick={() => setOpenIdx(openIdx === i ? null : i)}
                 >
-                  {faq.q}
-                  {openIdx === i ? <Minus className="w-5 h-5 text-primary shrink-0" /> : <Plus className="w-5 h-5 text-muted-foreground shrink-0" />}
+                  <span>{faq.q}</span>
+                  {openIdx === i ? <Minus className="w-5 h-5 text-primary shrink-0 ml-4" /> : <Plus className="w-5 h-5 text-muted-foreground shrink-0 ml-4" />}
                 </button>
                 {openIdx === i && (
                   <motion.div 
+                    id={`faq-answer-${i}`}
+                    role="region"
+                    aria-labelledby={`faq-btn-${i}`}
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
                     className="px-6 pb-6 text-muted-foreground font-sans leading-relaxed"

@@ -283,8 +283,9 @@ export default function AnalyticsPage() {
           <button
             onClick={() => fetchAnalytics(true)}
             disabled={refreshing || initialLoading}
-            className="flex items-center gap-2 px-3.5 py-2 bg-card hover:bg-muted border border-border text-foreground text-xs font-mono rounded-lg transition-colors shadow-sm disabled:opacity-50"
+            className="flex items-center gap-2 px-3.5 py-2 bg-card hover:bg-muted border border-border text-foreground text-xs font-mono rounded-lg transition-colors shadow-sm disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             title="Refresh operational telemetry"
+            aria-label="Refresh operational telemetry"
           >
             <RefreshCcw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
             {refreshing ? 'Refreshing...' : 'Refresh'}
@@ -292,7 +293,7 @@ export default function AnalyticsPage() {
 
           <Link
             href="/dashboard/health"
-            className="flex items-center gap-2 px-3.5 py-2 bg-primary/10 hover:bg-primary/20 border border-primary/30 text-primary text-xs font-mono rounded-lg transition-colors shadow-sm"
+            className="flex items-center gap-2 px-3.5 py-2 bg-primary/10 hover:bg-primary/20 border border-primary/30 text-primary text-xs font-mono rounded-lg transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Activity className="w-3.5 h-3.5" />
             Detailed Diagnostics

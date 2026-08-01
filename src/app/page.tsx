@@ -13,7 +13,7 @@ export default function LandingPage() {
       <LandingNavbar />
 
       {/* Main Sections */}
-      <main className="pt-20">
+      <main id="main-content" tabIndex={-1} className="pt-20 focus:outline-none">
         <HeroSection />
         <ArchitectureVisualizer />
         <FeatureShowcase />

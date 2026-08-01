@@ -87,8 +87,9 @@ export default function GuidedDemoGuide() {
         {isMinimized ? (
           <button
             onClick={() => setIsMinimized(false)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-card border border-primary/40 shadow-2xl text-foreground text-xs font-mono rounded-full hover:border-primary transition-all group"
+            className="flex items-center gap-2 px-4 py-2.5 bg-card border border-primary/40 shadow-2xl text-foreground text-xs font-mono rounded-full hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-all group"
             title="Expand Guided Demo"
+            aria-label="Expand Guided Demo"
           >
             <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
             <span className="font-heading font-semibold text-primary">Guided Demo</span>
@@ -113,7 +114,7 @@ export default function GuidedDemoGuide() {
               <div className="flex items-center gap-1">
                 <button
                   onClick={() => setIsMinimized(true)}
-                  className="p-1 text-muted-foreground hover:text-foreground rounded transition-colors"
+                  className="p-1 text-muted-foreground hover:text-foreground rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   title="Minimize guide"
                   aria-label="Minimize guide"
                 >
@@ -121,7 +122,7 @@ export default function GuidedDemoGuide() {
                 </button>
                 <button
                   onClick={exitGuidedDemo}
-                  className="p-1 text-muted-foreground hover:text-destructive rounded transition-colors"
+                  className="p-1 text-muted-foreground hover:text-destructive rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
                   title="Exit Guided Demo"
                   aria-label="Exit Guided Demo"
                 >
@@ -132,7 +133,7 @@ export default function GuidedDemoGuide() {
 
             {/* Progress indicator bar */}
             {currentStep !== 'completed' && (
-              <div className="grid grid-cols-4 gap-1.5 mb-4">
+              <div className="grid grid-cols-4 gap-1.5 mb-4" role="progressbar" aria-valuenow={currentStepNumber} aria-valuemin={1} aria-valuemax={4} aria-label="Guided Demo Progress">
                 {[1, 2, 3, 4].map((s) => (
                   <div
                     key={s}
@@ -146,7 +147,7 @@ export default function GuidedDemoGuide() {
 
             {/* Loading / Ingestion Progress State */}
             {(isInitializing || isIngesting) && (
-              <div className="py-3 px-3.5 mb-3 bg-primary/5 border border-primary/20 rounded-xl flex items-center gap-3 animate-pulse">
+              <div className="py-3 px-3.5 mb-3 bg-primary/5 border border-primary/20 rounded-xl flex items-center gap-3 animate-pulse" role="status" aria-live="assertive">
                 <Loader2 className="w-4 h-4 text-primary animate-spin shrink-0" />
                 <p className="text-xs font-mono text-primary font-medium">
                   {ingestionStatusText || 'Synchronizing knowledge base...'}
@@ -169,13 +170,13 @@ export default function GuidedDemoGuide() {
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2">
                   <button
                     onClick={openPreview}
-                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-muted hover:bg-muted/80 text-foreground text-xs font-mono border border-border/50 rounded-lg transition-colors"
+                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-muted hover:bg-muted/80 text-foreground text-xs font-mono border border-border/50 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <Eye className="w-3.5 h-3.5 text-primary" /> Preview Document
                   </button>
                   <button
                     onClick={() => setStep('ingestion')}
-                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-mono rounded-lg transition-colors font-semibold"
+                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-mono rounded-lg transition-colors font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     Next: Ingestion <ChevronRight className="w-3.5 h-3.5" />
                   </button>
@@ -203,13 +204,13 @@ export default function GuidedDemoGuide() {
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2">
                   <button
                     onClick={openArchitecture}
-                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-muted hover:bg-muted/80 text-foreground text-xs font-mono border border-border/50 rounded-lg transition-colors"
+                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-muted hover:bg-muted/80 text-foreground text-xs font-mono border border-border/50 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <Layers className="w-3.5 h-3.5 text-primary" /> See Ingestion Flow
                   </button>
                   <button
                     onClick={() => setStep('chat')}
-                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-mono rounded-lg transition-colors font-semibold"
+                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-mono rounded-lg transition-colors font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     Next: RAG Chat <ChevronRight className="w-3.5 h-3.5" />
                   </button>
@@ -217,7 +218,7 @@ export default function GuidedDemoGuide() {
                 <div className="flex justify-start">
                   <button
                     onClick={() => setStep('knowledge')}
-                    className="text-[11px] font-mono text-muted-foreground hover:text-foreground flex items-center gap-1"
+                    className="text-[11px] font-mono text-muted-foreground hover:text-foreground flex items-center gap-1 focus:outline-none focus-visible:underline"
                   >
                     <ChevronLeft className="w-3 h-3" /> Back
                   </button>
@@ -240,7 +241,7 @@ export default function GuidedDemoGuide() {
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2">
                   <button
                     onClick={handleGoToChat}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-mono rounded-lg transition-colors font-semibold shadow-lg shadow-primary/20"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-mono rounded-lg transition-colors font-semibold shadow-lg shadow-primary/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <MessageSquare className="w-3.5 h-3.5" /> Start RAG Chat Session
                   </button>
@@ -248,7 +249,7 @@ export default function GuidedDemoGuide() {
                 <div className="flex justify-start">
                   <button
                     onClick={() => setStep('ingestion')}
-                    className="text-[11px] font-mono text-muted-foreground hover:text-foreground flex items-center gap-1"
+                    className="text-[11px] font-mono text-muted-foreground hover:text-foreground flex items-center gap-1 focus:outline-none focus-visible:underline"
                   >
                     <ChevronLeft className="w-3 h-3" /> Back
                   </button>
@@ -278,7 +279,7 @@ export default function GuidedDemoGuide() {
                     </p>
                     <button
                       onClick={handleGoToChat}
-                      className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-mono rounded-lg transition-colors font-semibold"
+                      className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-mono rounded-lg transition-colors font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <ExternalLink className="w-3.5 h-3.5" /> Open Guided Chat Session
                     </button>
@@ -321,14 +322,15 @@ export default function GuidedDemoGuide() {
                       exitGuidedDemo();
                       router.push('/dashboard/upload');
                     }}
-                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-mono rounded-lg transition-colors font-semibold"
+                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-mono rounded-lg transition-colors font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <Upload className="w-3.5 h-3.5" /> Ingest My Own File
                   </button>
                   <button
                     onClick={() => restartGuidedDemo()}
-                    className="flex items-center justify-center gap-1.5 px-3 py-2 bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground text-xs font-mono border border-border/50 rounded-lg transition-colors"
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground text-xs font-mono border border-border/50 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     title="Restart Guide"
+                    aria-label="Restart Guide"
                   >
                     <RotateCcw className="w-3.5 h-3.5" /> Restart
                   </button>

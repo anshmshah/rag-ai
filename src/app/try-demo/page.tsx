@@ -22,7 +22,7 @@ export default function TryDemoPage() {
         setStep(1);
         setTimeout(() => setStep(2), 1000);
         setTimeout(() => router.push('/login'), 2000);
-      } catch (e) {
+      } catch {
         setStatus('offline');
       }
     }
@@ -39,21 +39,21 @@ export default function TryDemoPage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center relative overflow-hidden p-4">
-      <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/10 via-background to-background opacity-50 blur-3xl pointer-events-none" />
+      <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/10 via-background to-background opacity-50 blur-3xl pointer-events-none" aria-hidden="true" />
       
       <div className="relative z-10 max-w-md w-full p-8 border border-border/50 bg-card shadow-2xl rounded-2xl">
         <h1 className="font-heading text-2xl font-bold mb-8 text-card-foreground">Workspace Initialization</h1>
         
         {status === 'checking' && (
-          <div className="space-y-4 font-mono text-sm text-muted-foreground flex flex-col items-center py-8">
+          <div role="status" aria-live="polite" className="space-y-4 font-mono text-sm text-muted-foreground flex flex-col items-center py-8">
             <Loader2 className="w-8 h-8 animate-spin text-primary mb-4" />
             <p>Probing backend infrastructure...</p>
           </div>
         )}
 
         {status === 'offline' && (
-          <div className="flex flex-col items-center text-center space-y-6">
-            <div className="w-16 h-16 bg-destructive/10 border border-destructive flex items-center justify-center">
+          <div role="alert" className="flex flex-col items-center text-center space-y-6">
+            <div className="w-16 h-16 bg-destructive/10 border border-destructive flex items-center justify-center rounded-xl">
               <ServerOff className="w-8 h-8 text-destructive" />
             </div>
             <div>
@@ -62,14 +62,14 @@ export default function TryDemoPage() {
                 Could not establish a connection to the .NET 8 API. The production services might be offline.
               </p>
             </div>
-            <Button onClick={acceptDemoMode} className="w-full rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 h-12 shadow-sm">
+            <Button onClick={acceptDemoMode} className="w-full rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 h-12 shadow-sm focus-visible:ring-2 focus-visible:ring-primary">
               Continue in Demo Mode
             </Button>
           </div>
         )}
 
         {(status === 'online' || status === 'fallback_accepted') && (
-          <div className="space-y-4 font-mono text-sm text-muted-foreground">
+          <div role="status" aria-live="polite" className="space-y-4 font-mono text-sm text-muted-foreground">
             <div className="flex items-center gap-3">
               <span className="text-primary">✓</span>
               <span className="text-foreground">

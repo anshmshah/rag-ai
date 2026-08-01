@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { ChatService } from '@/services/ChatService';
 import { SessionService } from '@/services/SessionService';
 import { Message, ChatSession } from '@/types/backend';
-import { Send, Loader2, Bot, User, Copy, Check, StopCircle, RefreshCcw, Sparkles } from 'lucide-react';
+import { Send, Loader2, Bot, Copy, Check, StopCircle, RefreshCcw, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ReactMarkdown, { Components } from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
@@ -115,7 +115,7 @@ export default function ChatSessionPage() {
         const historyCopy = [...messages, userMsg];
         const answer = await ChatService.sendGeneralChat(userMsg.content, historyCopy);
         setMessages(prev => [...prev, { id: `bot-${Date.now()}`, sessionId, role: 'assistant', content: answer, createdAt: new Date().toISOString() }]);
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error(err);
         setMessages(prev => [...prev, { id: `err-${Date.now()}`, sessionId, role: 'assistant', content: `**Error:** ${ErrorHandler.handle(err)}`, createdAt: new Date().toISOString() }]);
       } finally {
@@ -209,9 +209,9 @@ export default function ChatSessionPage() {
 
   // Custom Markdown Components for premium rendering
   const MarkdownComponents: Components = {
-    h1: ({ node, ...props }) => <h1 className="text-2xl font-heading font-bold mt-6 mb-4 text-primary" {...props} />,
-    h2: ({ node, ...props }) => <h2 className="text-xl font-heading font-semibold mt-5 mb-3 text-primary/90" {...props} />,
-    h3: ({ node, ...props }) => {
+    h1: ({ ...props }) => <h1 className="text-2xl font-heading font-bold mt-6 mb-4 text-primary" {...props} />,
+    h2: ({ ...props }) => <h2 className="text-xl font-heading font-semibold mt-5 mb-3 text-primary/90" {...props} />,
+    h3: ({ ...props }) => {
       // Special styling for "Sources" header
       if (props.children === 'Sources') {
         return (
@@ -222,10 +222,10 @@ export default function ChatSessionPage() {
       }
       return <h3 className="text-lg font-heading font-medium mt-4 mb-2" {...props} />;
     },
-    p: ({ node, ...props }) => <p className="mb-4 leading-relaxed text-foreground/90 last:mb-0" {...props} />,
-    ul: ({ node, ...props }) => <ul className="list-disc pl-6 mb-4 space-y-2 text-foreground/90" {...props} />,
-    ol: ({ node, ...props }) => <ol className="list-decimal pl-6 mb-4 space-y-2 text-foreground/90" {...props} />,
-    li: ({ node, ref, ...props }) => {
+    p: ({ ...props }) => <p className="mb-4 leading-relaxed text-foreground/90 last:mb-0" {...props} />,
+    ul: ({ ...props }) => <ul className="list-disc pl-6 mb-4 space-y-2 text-foreground/90" {...props} />,
+    ol: ({ ...props }) => <ol className="list-decimal pl-6 mb-4 space-y-2 text-foreground/90" {...props} />,
+    li: ({ ref, ...props }) => {
       // Style Citations like [Source 1] Document.pdf
       const content = String(props.children);
       if (content.includes('[Source')) {
@@ -238,27 +238,28 @@ export default function ChatSessionPage() {
       }
       return <li ref={ref} {...props} />;
     },
-    table: ({ node, ...props }) => (
+    table: ({ ...props }) => (
       <div className="overflow-x-auto my-6 border border-border rounded">
         <table className="w-full text-sm text-left" {...props} />
       </div>
     ),
-    th: ({ node, ...props }) => <th className="bg-muted px-4 py-3 font-heading font-semibold text-foreground/90" {...props} />,
-    td: ({ node, ...props }) => <td className="px-4 py-3 border-t border-border/50 text-foreground/80" {...props} />,
-    a: ({ node, ...props }) => <a className="text-primary hover:underline underline-offset-4 decoration-primary/50" {...props} />,
-    code: ({ node, inline, className, children, ...props }: any) => {
+    th: ({ ...props }) => <th className="bg-muted px-4 py-3 font-heading font-semibold text-foreground/90" {...props} />,
+    td: ({ ...props }) => <td className="px-4 py-3 border-t border-border/50 text-foreground/80" {...props} />,
+    a: ({ ...props }) => <a className="text-primary hover:underline underline-offset-4 decoration-primary/50" {...props} />,
+    code: ({ className, children, ...props }: React.HTMLAttributes<HTMLElement>) => {
       const match = /language-(\w+)/.exec(className || '');
-      if (!inline && match) {
+      if (match) {
         return (
           <div className="relative group/code my-4">
-            <div className="absolute top-0 right-0 p-2 opacity-0 group-hover/code:opacity-100 transition-opacity z-10">
+            <div className="absolute top-0 right-0 p-2 opacity-0 group-hover/code:opacity-100 group-focus-within/code:opacity-100 transition-opacity z-10">
               <button 
                 onClick={() => {
                   navigator.clipboard.writeText(String(children).replace(/\n$/, ''));
                   toast.success('Code copied');
                 }}
-                className="bg-muted hover:bg-background border border-border p-1.5 rounded text-muted-foreground hover:text-foreground transition-colors shadow-sm"
+                className="bg-muted hover:bg-background border border-border p-1.5 rounded text-muted-foreground hover:text-foreground transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 title="Copy Code"
+                aria-label="Copy Code"
               >
                 <Copy className="w-3.5 h-3.5" />
               </button>
@@ -271,12 +272,12 @@ export default function ChatSessionPage() {
       }
       return <code className="bg-muted/50 text-primary px-1.5 py-0.5 rounded text-sm font-mono" {...props}>{children}</code>;
     },
-    pre: ({ node, ...props }) => <pre className="m-0 p-0 bg-transparent" {...props} />
+    pre: ({ ...props }) => <pre className="m-0 p-0 bg-transparent" {...props} />
   };
 
   return (
     <div className="flex flex-col h-[calc(100vh-8rem)] relative">
-      <div className="flex items-center justify-between pb-4 border-b border-border mb-4 shrink-0">
+      <div className="flex items-center justify-between pb-4 border-b border-border/50 mb-4 shrink-0">
         <div>
           <h1 className="font-heading text-xl font-bold">{session?.title || 'Chat Session'}</h1>
           <span className="font-mono text-xs text-muted-foreground">Mode: {mode === 'rag' ? 'Document RAG' : 'General Chat'}</span>
@@ -284,7 +285,14 @@ export default function ChatSessionPage() {
         <span className="font-mono text-xs text-muted-foreground opacity-50 hidden md:inline-block">ID: {sessionId}</span>
       </div>
       
-      <div className="flex-1 overflow-y-auto space-y-8 pr-4 pb-12" ref={scrollRef} onScroll={handleScroll}>
+      <div 
+        className="flex-1 overflow-y-auto space-y-8 pr-4 pb-12" 
+        ref={scrollRef} 
+        onScroll={handleScroll}
+        role="log"
+        aria-live="polite"
+        aria-label="Conversation messages"
+      >
         {messages.length === 0 && !isStreaming && (
           <div className="flex flex-col items-center justify-center h-full text-center space-y-6 max-w-xl mx-auto py-8">
             <div className="p-4 bg-primary/10 rounded-2xl">
@@ -314,10 +322,10 @@ export default function ChatSessionPage() {
                     <button
                       key={i}
                       onClick={() => handleSelectSuggestedQuestion(q)}
-                      className="w-full p-3.5 bg-card hover:bg-primary/5 border border-border/60 hover:border-primary/50 text-left text-sm font-sans text-foreground rounded-xl transition-all shadow-sm flex items-center justify-between group"
+                      className="w-full p-3.5 bg-card hover:bg-primary/5 border border-border/60 hover:border-primary/50 text-left text-sm font-sans text-foreground rounded-xl transition-all shadow-sm flex items-center justify-between group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <span className="leading-snug">{q}</span>
-                      <span className="text-xs font-mono text-primary opacity-0 group-hover:opacity-100 transition-opacity ml-2 shrink-0">
+                      <span className="text-xs font-mono text-primary opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity ml-2 shrink-0">
                         Use Prompt →
                       </span>
                     </button>
@@ -331,7 +339,7 @@ export default function ChatSessionPage() {
         {messages.map((msg, index) => (
           <div key={`${msg.id}-${index}`} className={`flex gap-4 ${msg.role === 'user' ? 'justify-end' : 'justify-start'} group mb-8`}>
             {msg.role === 'assistant' && (
-              <div className="w-8 h-8 shrink-0 bg-primary/10 border border-primary/20 flex items-center justify-center mt-1 rounded shadow-sm">
+              <div className="w-8 h-8 shrink-0 bg-primary/10 border border-primary/20 flex items-center justify-center mt-1 rounded-lg shadow-sm" aria-hidden="true">
                 <Bot className="w-4 h-4 text-primary" />
               </div>
             )}
@@ -347,19 +355,21 @@ export default function ChatSessionPage() {
 
               {/* Actions for Assistant */}
               {msg.role === 'assistant' && (
-                <div className="absolute -bottom-10 right-0 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="absolute -bottom-10 right-0 flex items-center gap-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
                   {index === messages.length - 1 && !isStreaming && (
                     <button 
                       onClick={handleRegenerate}
-                      className="flex items-center gap-1.5 px-2.5 py-1.5 bg-card border border-border rounded text-xs font-mono text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shadow-sm"
+                      className="flex items-center gap-1.5 px-2.5 py-1.5 bg-card border border-border rounded-lg text-xs font-mono text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       title="Regenerate response"
+                      aria-label="Regenerate response"
                     >
                       <RefreshCcw className="w-3.5 h-3.5" /> Regenerate
                     </button>
                   )}
                   <button 
                     onClick={() => handleCopy(msg.content, msg.id)}
-                    className="flex items-center gap-1.5 px-2.5 py-1.5 bg-card border border-border rounded text-xs font-mono text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shadow-sm"
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 bg-card border border-border rounded-lg text-xs font-mono text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    aria-label={copiedId === msg.id ? 'Copied' : 'Copy message'}
                   >
                     {copiedId === msg.id ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
                     {copiedId === msg.id ? 'Copied' : 'Copy'}
@@ -372,21 +382,21 @@ export default function ChatSessionPage() {
         
         {isStreaming && (
           <div className="flex gap-4 justify-start group mb-8">
-            <div className="w-8 h-8 shrink-0 bg-primary/10 border border-primary/20 flex items-center justify-center mt-1 rounded shadow-sm">
+            <div className="w-8 h-8 shrink-0 bg-primary/10 border border-primary/20 flex items-center justify-center mt-1 rounded-lg shadow-sm" aria-hidden="true">
               <Bot className="w-4 h-4 text-primary animate-pulse" />
             </div>
             <div className="max-w-[90%] md:max-w-[80%] p-5 bg-card border border-border/50 border-l-2 border-l-primary shadow-lg rounded-2xl rounded-bl-sm relative">
               {mode === 'rag' && (
                 <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border/40 text-xs font-mono text-primary/90">
                   <span className="w-2 h-2 rounded-full bg-primary animate-pulse shrink-0" />
-                  <span>This answer is being grounded through KineticLogic's retrieval → reranking → generation pipeline.</span>
+                  <span>This answer is being grounded through KineticLogic&apos;s retrieval → reranking → generation pipeline.</span>
                 </div>
               )}
               <div className="font-sans text-[15px] max-w-none">
                 {streamingContent ? (
                   <ReactMarkdown components={MarkdownComponents} remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>{streamingContent + ' ▍'}</ReactMarkdown>
                 ) : (
-                  <span className="flex items-center gap-2 text-muted-foreground font-mono text-sm">
+                  <span className="flex items-center gap-2 text-muted-foreground font-mono text-sm" role="status" aria-live="polite">
                     <Loader2 className="w-4 h-4 animate-spin text-primary" /> Grounding response...
                   </span>
                 )}
@@ -396,11 +406,14 @@ export default function ChatSessionPage() {
         )}
       </div>
 
-      <div className="absolute bottom-0 left-0 right-0 pt-4 bg-background border-t border-border mt-auto">
+      <div className="absolute bottom-0 left-0 right-0 pt-4 bg-background border-t border-border/50 mt-auto">
         {isStreaming && (
           <div className="absolute -top-10 left-1/2 -translate-x-1/2 flex justify-center">
-             <button onClick={handleStop} className="flex items-center gap-2 px-4 py-1.5 bg-card border border-border text-xs font-mono hover:bg-muted transition-colors shadow-lg">
-                <StopCircle className="w-4 h-4" /> Stop Generation
+             <button 
+               onClick={handleStop} 
+               className="flex items-center gap-2 px-4 py-1.5 bg-card border border-border/50 text-xs font-mono hover:bg-muted transition-colors shadow-lg rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+             >
+                <StopCircle className="w-4 h-4 text-destructive" /> Stop Generation
              </button>
           </div>
         )}
@@ -412,10 +425,16 @@ export default function ChatSessionPage() {
             onChange={e => setInput(e.target.value)}
             disabled={isStreaming}
             placeholder={mode === 'rag' ? "Query your knowledge base..." : "Ask the AI anything..."} 
-            className="flex-1 bg-input border border-border px-5 py-3.5 font-sans rounded-l-md focus:outline-none focus:border-primary disabled:opacity-50"
+            aria-label={mode === 'rag' ? "Query your knowledge base" : "Ask the AI anything"}
+            className="flex-1 bg-input border border-border/50 px-5 py-3.5 font-sans rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 transition-colors"
             autoFocus
           />
-          <Button type="submit" disabled={isStreaming || !input.trim()} className="h-auto px-8 rounded-r-md rounded-l-none bg-primary text-primary-foreground hover:bg-primary/90">
+          <Button 
+            type="submit" 
+            disabled={isStreaming || !input.trim()} 
+            aria-label="Send query"
+            className="h-auto px-8 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-primary"
+          >
             <Send className="w-4 h-4" />
           </Button>
         </form>

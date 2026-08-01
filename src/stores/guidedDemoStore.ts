@@ -116,14 +116,12 @@ export const useGuidedDemoStore = create<GuidedDemoState>()(
 
               // Poll ingestion status to ensure Qdrant indexing is complete before proceeding
               set({ ingestionStatusText: 'Chunking text & indexing vectors in Qdrant...' });
-              let isDone = false;
               for (let attempt = 0; attempt < 25; attempt++) {
                 await new Promise((r) => setTimeout(r, 1000));
                 try {
                   const status = await DocumentService.getIngestStatus(jobId);
                   if (status.state === 2) {
                     // Completed
-                    isDone = true;
                     break;
                   }
                   if (status.state === 3) {

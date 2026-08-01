@@ -11,7 +11,7 @@ export class AppError extends Error {
 }
 
 export class ErrorHandler {
-  static handle(error: any): string {
+  static handle(error: unknown): string {
     // If it's already our friendly AppError, just return its message
     if (error instanceof AppError) {
       return error.friendlyMessage;
@@ -21,13 +21,15 @@ export class ErrorHandler {
       return error; // fallback
     }
 
-    // Handle Network / Connection Errors
-    if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
-      return 'Unable to connect to the server. Please try again.';
-    }
+    if (error instanceof Error) {
+      // Handle Network / Connection Errors
+      if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
+        return 'Unable to connect to the server. Please try again.';
+      }
 
-    if (error.name === 'AbortError' || (error.message && error.message.includes('timeout'))) {
-      return 'The request timed out. Please try again.';
+      if (error.name === 'AbortError' || error.message.includes('timeout')) {
+        return 'The request timed out. Please try again.';
+      }
     }
 
     // Generic fallback

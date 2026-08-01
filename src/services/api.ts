@@ -31,8 +31,8 @@ export class ApiClient {
     return res.json();
   }
 
-  static async post<T>(path: string, body: any): Promise<T> {
-    const isFormData = body instanceof FormData;
+  static async post<T>(path: string, body: unknown): Promise<T> {
+    const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
     const headers = { ...this.headers };
     if (isFormData) {
       delete headers['Content-Type']; 
@@ -41,7 +41,7 @@ export class ApiClient {
     const res = await fetch(`${API_BASE_URL}${path}`, {
       method: 'POST',
       headers,
-      body: isFormData ? body : JSON.stringify(body),
+      body: isFormData ? (body as FormData) : JSON.stringify(body),
     });
     if (!res.ok) {
       const msg = ErrorHandler.getFriendlyMessage(res.status);
@@ -50,7 +50,7 @@ export class ApiClient {
     return res.json();
   }
 
-  static async put<T>(path: string, body: any): Promise<T> {
+  static async put<T>(path: string, body: unknown): Promise<T> {
     const res = await fetch(`${API_BASE_URL}${path}`, {
       method: 'PUT',
       headers: this.headers,

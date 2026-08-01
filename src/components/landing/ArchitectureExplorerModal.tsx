@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { X, ArrowRight } from 'lucide-react';
 import { architectureFacts } from '@/config/architecture';
 
@@ -21,6 +21,8 @@ export default function ArchitectureExplorerModal({
   onNavigateDeepDive,
   initialSection = 'ingestion'
 }: ArchitectureExplorerModalProps) {
+  const shouldReduceMotion = useReducedMotion();
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
   const [activeSection, setActiveSection] = useState<SectionKey>(initialSection);
   const [activeConceptId, setActiveConceptId] = useState<string>(
     initialSection === 'storage' 
@@ -31,6 +33,10 @@ export default function ArchitectureExplorerModal({
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
+      // Focus the close button when opened for keyboard accessibility
+      setTimeout(() => {
+        closeBtnRef.current?.focus();
+      }, 50);
     } else {
       document.body.style.overflow = '';
     }
@@ -49,7 +55,6 @@ export default function ArchitectureExplorerModal({
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
   }, []);
 
@@ -76,10 +81,10 @@ export default function ArchitectureExplorerModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="explorer-title"
-        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.95, y: shouldReduceMotion ? 0 : 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="relative w-full max-w-6xl max-h-[90vh] bg-card border border-border shadow-2xl rounded-2xl overflow-hidden flex flex-col"
+        exit={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.95, y: shouldReduceMotion ? 0 : 20 }}
+        className="relative w-full max-w-6xl max-h-[90vh] bg-card border border-border shadow-2xl rounded-2xl overflow-hidden flex flex-col focus:outline-none"
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4 sm:p-6 border-b border-border bg-sidebar shrink-0">
@@ -105,7 +110,7 @@ export default function ArchitectureExplorerModal({
                         : architectureFacts[section].steps[0].id
                     );
                   }}
-                  className={`px-3 py-1.5 text-sm font-bold font-heading rounded-md transition-colors ${
+                  className={`px-3 py-1.5 text-sm font-bold font-heading rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     activeSection === section 
                       ? 'bg-primary text-primary-foreground shadow-sm' 
                       : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'
@@ -117,8 +122,9 @@ export default function ArchitectureExplorerModal({
             </div>
 
             <button
+              ref={closeBtnRef}
               onClick={onClose}
-              className="p-2 rounded-full hover:bg-accent text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+              className="p-2 rounded-full hover:bg-accent text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label="Close Explorer"
             >
               <X className="w-5 h-5" />

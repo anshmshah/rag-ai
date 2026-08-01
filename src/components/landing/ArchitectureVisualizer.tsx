@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { architectureFacts } from '@/config/architecture';
@@ -10,12 +10,13 @@ import { ArrowRight } from 'lucide-react';
 export default function ArchitectureVisualizer() {
   const [modalOpen, setModalOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<'ingestion'|'storage'|'generation'>('ingestion');
+  const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const cardRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const router = useRouter();
   const pathname = usePathname();
 
   // Route change safety
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setModalOpen(false);
   }, [pathname]);
 
@@ -24,6 +25,7 @@ export default function ArchitectureVisualizer() {
     const handlePopState = () => {
       if (modalOpen) {
         setModalOpen(false);
+        lastTriggerRef.current?.focus();
       }
     };
     window.addEventListener('popstate', handlePopState);
@@ -31,6 +33,7 @@ export default function ArchitectureVisualizer() {
   }, [modalOpen]);
 
   const openExplorer = (section: 'ingestion'|'storage'|'generation') => {
+    lastTriggerRef.current = cardRefs.current[section] || null;
     setActiveSection(section);
     setModalOpen(true);
     window.history.pushState({ architectureExplorer: true }, "");
@@ -41,6 +44,7 @@ export default function ArchitectureVisualizer() {
       window.history.back();
     } else {
       setModalOpen(false);
+      lastTriggerRef.current?.focus();
     }
   };
 
@@ -90,8 +94,9 @@ export default function ArchitectureVisualizer() {
               className="flex-1 flex flex-col"
             >
               <button 
+                ref={el => { cardRefs.current[section.id] = el; }}
                 onClick={() => openExplorer(section.id)}
-                className="flex-1 text-left flex flex-col border border-border/50 bg-card p-6 md:p-8 relative overflow-hidden group hover:border-primary/50 hover:ring-1 hover:ring-primary/50 transition-all rounded-2xl shadow-sm cursor-pointer"
+                className="flex-1 text-left flex flex-col border border-border/50 bg-card p-6 md:p-8 relative overflow-hidden group hover:border-primary/50 hover:ring-1 hover:ring-primary/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-all rounded-2xl shadow-sm cursor-pointer"
               >
                 <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
                 <h3 className="font-heading text-2xl font-bold mb-3 text-primary group-hover:translate-x-1 transition-transform">

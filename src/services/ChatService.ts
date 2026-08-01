@@ -9,7 +9,7 @@ export class ChatService {
     sessionId: string, 
     onToken: (token: string, isFinalMode: boolean) => void, 
     onComplete: (finalOutput: string | null) => void, 
-    onError: (err: any) => void,
+    onError: (err: Error) => void,
     signal?: AbortSignal,
     docId?: string
   ): void {

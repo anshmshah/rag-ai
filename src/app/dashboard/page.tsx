@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Activity, Database, FileText, MessageSquare, Zap, Upload, Loader2, AlertCircle, Sparkles, ArrowRight } from 'lucide-react';
+import { Activity, Database, FileText, MessageSquare, Zap, Upload, Loader2, AlertCircle, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { DocumentService } from '@/services/DocumentService';
 import { SessionService } from '@/services/SessionService';
