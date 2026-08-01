@@ -12,7 +12,7 @@ export const architectureFacts = {
         id: "extraction",
         title: "Text Extraction",
         icon: FileText,
-        description: "KineticLogic supports only PDF and TXT files. The backend utilizes PdfPig to reliably parse text out of complex PDF layouts, discarding formatting but preserving the raw informational content."
+        description: "Docentra supports only PDF and TXT files. The backend utilizes PdfPig to reliably parse text out of complex PDF layouts, discarding formatting but preserving the raw informational content."
       },
       {
         id: "chunking",

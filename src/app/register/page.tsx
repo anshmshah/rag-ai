@@ -1,18 +1,22 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { AuthService } from '@/services/AuthService';
 import { useAuthStore } from '@/stores/authStore';
 import { Button } from '@/components/ui/button';
-import { Loader2, ServerOff, ArrowLeft } from 'lucide-react';
+import { Loader2, ServerOff, ArrowLeft, Sparkles } from 'lucide-react';
 import { useDemoStore } from '@/stores/demoStore';
 import { ErrorHandler } from '@/utils/ErrorHandler';
+import { DocentraMark } from '@/components/brand/DocentraLogo';
 import toast from 'react-hot-toast';
 
-export default function RegisterPage() {
+function RegisterForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const intent = searchParams.get('intent');
+
   const { isAuthenticated, login, _hasHydrated } = useAuthStore();
   const isDemoMode = useDemoStore((state) => state.isDemoMode);
   const setDemoMode = useDemoStore((state) => state.setDemoMode);
@@ -23,12 +27,15 @@ export default function RegisterPage() {
   const [error, setError] = useState('');
   const [backendFailed, setBackendFailed] = useState(false);
 
+  const targetDashboardUrl = intent ? `/dashboard?intent=${encodeURIComponent(intent)}` : '/dashboard';
+  const targetLoginUrl = intent ? `/login?intent=${encodeURIComponent(intent)}` : '/login';
+
   // If already authenticated and store has hydrated, redirect to dashboard
   useEffect(() => {
     if (_hasHydrated && isAuthenticated) {
-      router.replace('/dashboard');
+      router.replace(targetDashboardUrl);
     }
-  }, [_hasHydrated, isAuthenticated, router]);
+  }, [_hasHydrated, isAuthenticated, router, targetDashboardUrl]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,7 +48,7 @@ export default function RegisterPage() {
       const res = await AuthService.login(email, password);
       login(res.token);
       toast.success('Logged in successfully');
-      router.push('/dashboard');
+      router.push(targetDashboardUrl);
     } catch (err: unknown) {
       const msg = ErrorHandler.handle(err);
       if (msg === 'Conflict') {
@@ -59,7 +66,7 @@ export default function RegisterPage() {
   const acceptDemoMode = () => {
     setDemoMode(true);
     setBackendFailed(false);
-    router.push('/dashboard');
+    router.push(targetDashboardUrl);
   };
 
   // If store is still hydrating or already authenticated, show lightweight transition
@@ -83,7 +90,7 @@ export default function RegisterPage() {
           href="/" 
           className="inline-flex items-center gap-1.5 text-xs font-mono text-muted-foreground hover:text-foreground transition-colors mb-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-2 py-1"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to KineticLogic
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Docentra
         </Link>
         <div className="w-full max-w-sm border border-border bg-card p-8 shadow-2xl flex flex-col items-center text-center space-y-6 rounded-2xl">
           <div className="w-16 h-16 bg-destructive/10 border border-destructive flex items-center justify-center rounded-xl">
@@ -115,7 +122,7 @@ export default function RegisterPage() {
             href="/" 
             className="inline-flex items-center gap-1.5 text-xs font-mono text-muted-foreground hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-2 py-1"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to KineticLogic
+            <ArrowLeft className="w-3.5 h-3.5" /> Back to Docentra
           </Link>
         </div>
 
@@ -124,19 +131,31 @@ export default function RegisterPage() {
             <Link 
               href="/" 
               className="flex flex-col items-center group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg p-2 transition-transform hover:scale-105"
-              title="Return to KineticLogic Home"
-              aria-label="Return to KineticLogic Home"
+              title="Return to Docentra Home"
+              aria-label="Return to Docentra Home"
             >
-              <div className="w-8 h-8 bg-primary mb-2 rounded-sm shadow-md" />
-              <span className="font-heading font-bold text-lg tracking-tight text-foreground group-hover:text-primary transition-colors">
-                KineticLogic
+              <DocentraMark className="w-10 h-10 mb-2 shrink-0 shadow-md rounded-lg" ariaHidden={true} />
+              <span className="font-heading font-bold text-xl tracking-tight text-foreground group-hover:text-primary transition-colors">
+                Docentra
               </span>
             </Link>
-            <h1 className="font-heading text-xl font-bold text-card-foreground mt-2">
+
+            {intent === 'guided-demo' && (
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 mt-3 bg-primary/10 border border-primary/30 text-primary text-xs font-mono rounded-full animate-in fade-in">
+                <Sparkles className="w-3 h-3" />
+                <span>Guided Demo Registration</span>
+              </div>
+            )}
+
+            <h1 className="font-heading text-xl font-bold text-card-foreground mt-3">
               Create Account
             </h1>
             <p className="text-sm text-muted-foreground mt-1 text-center font-mono">
-              {isDemoMode ? "Demo Mode Active. Enter any credentials." : "Register to access your enterprise workspace."}
+              {intent === 'guided-demo'
+                ? "Register to launch the interactive Guided Demo."
+                : isDemoMode 
+                  ? "Demo Mode Active. Enter any credentials." 
+                  : "Register to access your enterprise workspace."}
             </p>
           </div>
 
@@ -178,14 +197,14 @@ export default function RegisterPage() {
               />
             </div>
 
-            <Button type="submit" disabled={loading} className="w-full rounded-lg h-12 bg-primary text-primary-foreground hover:bg-primary/90 mt-4 focus-visible:ring-2 focus-visible:ring-primary font-mono text-sm">
+            <Button type="submit" disabled={loading} className="w-full rounded-lg h-12 bg-primary text-primary-foreground hover:bg-primary/90 mt-4 focus-visible:ring-2 focus-visible:ring-primary font-mono text-sm font-semibold">
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create Account"}
             </Button>
           </form>
 
           <div className="mt-6 text-center">
             <Link 
-              href="/login"
+              href={targetLoginUrl}
               className="text-xs font-mono text-muted-foreground hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded p-1 inline-block"
             >
               Already have an account? Log in
@@ -194,5 +213,17 @@ export default function RegisterPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    }>
+      <RegisterForm />
+    </Suspense>
   );
 }

@@ -19,8 +19,19 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "LocalRagAPI - Enterprise RAG",
-  description: "Enterprise Retrieval-Augmented Generation platform",
+  title: "Docentra — Private Knowledge. Intelligent Answers.",
+  description: "Enterprise Retrieval-Augmented Generation platform powering private knowledge search, vector intelligence, and verified document-grounded answers.",
+  icons: {
+    icon: "/brand/docentra-mark.svg",
+    shortcut: "/brand/docentra-mark.svg",
+    apple: "/brand/docentra-mark.svg",
+  },
+  openGraph: {
+    title: "Docentra — Private Knowledge. Intelligent Answers.",
+    description: "Enterprise Retrieval-Augmented Generation platform powering private knowledge search, vector intelligence, and verified document-grounded answers.",
+    siteName: "Docentra",
+    type: "website",
+  },
 };
 
 export default function RootLayout({

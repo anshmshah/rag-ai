@@ -313,7 +313,7 @@ export default function ArchitectureExplorerModal({
                   {!['chunking', 'embedding', 'retrieval'].includes(activeConcept.id) && (
                     <div className="bg-background border border-border/50 rounded-lg p-6 mt-auto flex items-center justify-center text-center">
                       <p className="font-mono text-sm text-muted-foreground">
-                        {activeConcept.title} is actively mapped in the KineticLogic pipeline.
+                        {activeConcept.title} is actively mapped in the Docentra pipeline.
                       </p>
                     </div>
                   )}

@@ -163,7 +163,7 @@ export default function GuidedDemoGuide() {
                     1. Real Knowledge Base
                   </h5>
                   <p className="text-xs font-mono text-muted-foreground leading-relaxed">
-                    KineticLogic loaded <span className="text-primary font-semibold">{demoDocumentFileName || 'Demo Guide.pdf'}</span> so you can experience document-grounded AI without uploading your own files first.
+                    Docentra loaded <span className="text-primary font-semibold">{demoDocumentFileName || 'Demo Guide.pdf'}</span> so you can experience document-grounded AI without uploading your own files first.
                   </p>
                 </div>
 
@@ -234,7 +234,7 @@ export default function GuidedDemoGuide() {
                     3. Stateful RAG Session
                   </h5>
                   <p className="text-xs font-mono text-muted-foreground leading-relaxed">
-                    KineticLogic maintains conversational context across queries. Let&apos;s create a dedicated session to interact with your knowledge base.
+                    Docentra maintains conversational context across queries. Let&apos;s create a dedicated session to interact with your knowledge base.
                   </p>
                 </div>
 
@@ -298,7 +298,7 @@ export default function GuidedDemoGuide() {
                   </h5>
                 </div>
                 <p className="text-xs font-mono text-muted-foreground leading-relaxed">
-                  You&apos;ve experienced the full KineticLogic RAG pipeline end-to-end:
+                  You&apos;ve experienced the full Docentra RAG pipeline end-to-end:
                 </p>
 
                 <div className="space-y-1.5 bg-muted/40 p-3 rounded-lg border border-border/40 text-[11px] font-mono text-muted-foreground">

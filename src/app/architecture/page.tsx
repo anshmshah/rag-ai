@@ -48,7 +48,7 @@ function ArchitectureDeepDive() {
         {/* Hero */}
         <section className="container mx-auto px-4 max-w-4xl text-center mb-24">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-6 tracking-tight">
-            How KineticLogic Turns Documents Into <span className="text-primary">Grounded AI Answers</span>
+            How Docentra Turns Documents Into <span className="text-primary">Grounded AI Answers</span>
           </h1>
           <p className="text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto mb-12">
             A high-performance pipeline combining hybrid vector search, deterministic reranking, and local SSE streaming.
@@ -127,11 +127,11 @@ function ArchitectureDeepDive() {
          <h2 className="text-3xl font-heading font-bold mb-6">Experience the Pipeline</h2>
          <p className="text-muted-foreground mb-8 text-lg">Upload your own documents and see the retrieval-augmented generation engine in action.</p>
          {isAuthenticated ? (
-           <Link href="/dashboard" className="inline-flex items-center justify-center h-12 px-8 font-bold font-heading rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm">
-             Open Workspace
+           <Link href="/dashboard?intent=guided-demo" className="inline-flex items-center justify-center h-12 px-8 font-bold font-heading rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm">
+             Launch Guided Demo
            </Link>
          ) : (
-           <Link href="/try-demo" className="inline-flex items-center justify-center h-12 px-8 font-bold font-heading rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm">
+           <Link href="/login?intent=guided-demo" className="inline-flex items-center justify-center h-12 px-8 font-bold font-heading rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm">
              Try Demo
            </Link>
          )}

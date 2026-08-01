@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useDemoStore } from '@/stores/demoStore';
 import GuidedDemoGuide from '@/components/dashboard/GuidedDemoGuide';
+import { DocentraMark } from '@/components/brand/DocentraLogo';
 
 // Helper to decode JWT
 function parseJwt (token: string) {
@@ -96,9 +97,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="flex h-screen bg-background overflow-hidden">
         {/* Sidebar */}
         <aside aria-label="Sidebar" className="w-64 border-r border-border bg-sidebar flex flex-col shrink-0">
-          <Link href="/" className="h-16 flex items-center px-6 border-b border-border hover:bg-sidebar-accent/50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset" title="Return to Product Site">
-            <div className="w-6 h-6 bg-primary mr-3 rounded-sm" />
-            <span className="font-heading font-bold tracking-tight text-sidebar-foreground">KineticLogic</span>
+          <Link href="/" className="h-16 flex items-center px-6 border-b border-border hover:bg-sidebar-accent/50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset gap-2.5" title="Return to Docentra Home" aria-label="Return to Docentra Home">
+            <DocentraMark className="w-6 h-6 shrink-0" ariaHidden={true} />
+            <span className="font-heading font-bold tracking-tight text-sidebar-foreground text-lg">Docentra</span>
           </Link>
           
           <nav aria-label="Dashboard navigation" className="flex-1 py-6 px-4 space-y-1">

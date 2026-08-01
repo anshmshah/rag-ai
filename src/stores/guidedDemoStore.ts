@@ -256,7 +256,7 @@ export const useGuidedDemoStore = create<GuidedDemoState>()(
         }
 
         // Create a new real session for the Guided Demo
-        const newSession = await SessionService.createSession('KineticLogic Guided Demo');
+        const newSession = await SessionService.createSession('Docentra Guided Demo');
         set({ demoSessionId: newSession.id });
         return newSession.id;
       },
@@ -285,7 +285,7 @@ export const useGuidedDemoStore = create<GuidedDemoState>()(
       },
     }),
     {
-      name: 'kineticlogic-guided-demo-storage',
+      name: 'docentra-guided-demo-storage',
       storage: createJSONStorage(() => localStorage),
       // Crucial: Only persist stable data, exclude transient UI states
       partialize: (state) => ({

@@ -54,7 +54,7 @@ export default function TechStackSection() {
           <div className="flex-1">
             <h2 className="font-heading text-4xl font-bold mb-6">Production-Grade Infrastructure</h2>
             <p className="text-muted-foreground text-lg mb-8 max-w-xl">
-              KineticLogic&apos;s frontend is engineered for uncompromising performance and developer experience. By combining React 19&apos;s concurrency with Tailwind v4&apos;s optimized engine, we deliver a blazing fast interface. The backend leverages the highly scalable .NET 8 async pipeline mapped to Qdrant&apos;s vector engine.
+              Docentra&apos;s frontend is engineered for uncompromising performance and developer experience. By combining React 19&apos;s concurrency with Tailwind v4&apos;s optimized engine, we deliver a blazing fast interface. The backend leverages the highly scalable .NET 8 async pipeline mapped to Qdrant&apos;s vector engine.
             </p>
             <div className="flex flex-wrap gap-2">
               {['.NET 8', 'PostgreSQL', 'Qdrant', 'Groq', 'Jina AI', 'Next.js 15', 'Tailwind v4'].map(tech => (

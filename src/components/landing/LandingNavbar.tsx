@@ -7,6 +7,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { useAuthStore } from '@/stores/authStore';
 import { useDemoStore } from '@/stores/demoStore';
 import { LogOut, FileText, History, Activity, LayoutDashboard, Menu, X } from 'lucide-react';
+import { DocentraMark } from '@/components/brand/DocentraLogo';
 
 // Helper to decode JWT
 function parseJwt (token: string) {
@@ -68,6 +69,8 @@ export default function LandingNavbar() {
     router.push('/');
   };
 
+  const tryDemoHref = isLoggedIn ? '/dashboard?intent=guided-demo' : '/login?intent=guided-demo';
+
   return (
     <>
       <a 
@@ -79,9 +82,13 @@ export default function LandingNavbar() {
 
       <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-8 py-4 border-b border-border bg-background/80 backdrop-blur-md">
         <div className="flex items-center gap-2">
-          <Link href="/" className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm px-1" aria-label="KineticLogic Home">
-            <div className="w-6 h-6 bg-primary rounded-sm" />
-            <span className="font-heading font-bold text-lg tracking-tight text-foreground">KineticLogic</span>
+          <Link 
+            href="/" 
+            className="flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm px-1 py-0.5 transition-opacity hover:opacity-90" 
+            aria-label="Docentra Home"
+          >
+            <DocentraMark className="w-7 h-7 shrink-0" ariaHidden={true} />
+            <span className="font-heading font-bold text-xl tracking-tight text-foreground">Docentra</span>
           </Link>
         </div>
         
@@ -94,7 +101,7 @@ export default function LandingNavbar() {
           
           {isLoggedIn ? (
             <div className="flex items-center gap-4">
-              <Link href="/dashboard" className={buttonVariants({ className: "rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 px-6" })}>
+              <Link href="/dashboard" className={buttonVariants({ className: "rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 px-6 font-mono text-sm" })}>
                 Open Workspace
               </Link>
               
@@ -145,7 +152,7 @@ export default function LandingNavbar() {
           ) : (
             <div className="flex items-center gap-4">
               <Link href="/login" className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors focus:outline-none focus-visible:text-primary">Log in</Link>
-              <Link href="/try-demo" className={buttonVariants({ className: "rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 px-6" })}>
+              <Link href={tryDemoHref} className={buttonVariants({ className: "rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 px-6 font-mono text-sm font-semibold" })}>
                 Try Demo
               </Link>
             </div>
@@ -198,7 +205,7 @@ export default function LandingNavbar() {
             ) : (
               <div className="flex flex-col gap-4 p-2">
                 <Link href="/login" className="w-full text-center px-4 py-2 text-sm font-mono text-muted-foreground hover:text-primary transition-colors border border-border/50 rounded-lg focus:outline-none focus-visible:border-primary" onClick={() => setMobileMenuOpen(false)}>Log in</Link>
-                <Link href="/try-demo" className={buttonVariants({ className: "w-full rounded-lg bg-primary text-primary-foreground hover:bg-primary/90" })} onClick={() => setMobileMenuOpen(false)}>
+                <Link href={tryDemoHref} className={buttonVariants({ className: "w-full rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 font-mono text-sm font-semibold" })} onClick={() => setMobileMenuOpen(false)}>
                   Try Demo
                 </Link>
               </div>

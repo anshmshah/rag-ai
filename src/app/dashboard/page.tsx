@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef, Suspense } from 'react';
 import { Activity, Database, FileText, MessageSquare, Zap, Upload, Loader2, AlertCircle, Sparkles } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { DocumentService } from '@/services/DocumentService';
 import { SessionService } from '@/services/SessionService';
 import { HealthService, HealthResponse } from '@/services/HealthService';
@@ -10,8 +10,11 @@ import { Document, ChatSession } from '@/types/backend';
 import { useGuidedDemoStore } from '@/stores/guidedDemoStore';
 import toast from 'react-hot-toast';
 
-export default function DashboardOverview() {
+function DashboardOverview() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const intent = searchParams.get('intent');
+  const hasHandledIntent = useRef(false);
   
   const [docs, setDocs] = useState<Document[]>([]);
   const [sessions, setSessions] = useState<ChatSession[]>([]);
@@ -60,6 +63,19 @@ export default function DashboardOverview() {
     }
   };
 
+  // Automatically start or activate guided demo if navigating with ?intent=guided-demo
+  useEffect(() => {
+    if (intent === 'guided-demo' && !hasHandledIntent.current) {
+      hasHandledIntent.current = true;
+      if (typeof window !== 'undefined') {
+        window.history.replaceState({}, '', '/dashboard');
+      }
+      if (!isGuidedDemoActive) {
+        handleStartGuidedDemo();
+      }
+    }
+  }, [intent, isGuidedDemoActive]);
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
@@ -99,7 +115,7 @@ export default function DashboardOverview() {
             <Database className="w-10 h-10 text-primary" />
           </div>
           <h1 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight">
-            Welcome to KineticLogic
+            Welcome to Docentra
           </h1>
           <p className="text-muted-foreground font-mono text-base sm:text-lg max-w-2xl mx-auto">
             Your workspace is currently empty. Explore our end-to-end RAG architecture through an interactive Guided Demo, or upload your own enterprise PDF documents.
@@ -116,7 +132,7 @@ export default function DashboardOverview() {
               Preparing Demo Knowledge Base...
             </h3>
             <p className="text-muted-foreground font-mono text-sm max-w-md">
-              KineticLogic is preparing sample knowledge, indexing searchable document data, and preparing example questions for you.
+              Docentra is preparing sample knowledge, indexing searchable document data, and preparing example questions for you.
             </p>
           </div>
         ) : (
@@ -250,5 +266,17 @@ export default function DashboardOverview() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function DashboardOverviewPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex items-center justify-center min-h-[50vh]">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    }>
+      <DashboardOverview />
+    </Suspense>
   );
 }

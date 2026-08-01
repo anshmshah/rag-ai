@@ -389,7 +389,7 @@ export default function ChatSessionPage() {
               {mode === 'rag' && (
                 <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border/40 text-xs font-mono text-primary/90">
                   <span className="w-2 h-2 rounded-full bg-primary animate-pulse shrink-0" />
-                  <span>This answer is being grounded through KineticLogic&apos;s retrieval → reranking → generation pipeline.</span>
+                  <span>This answer is being grounded through Docentra&apos;s retrieval → reranking → generation pipeline.</span>
                 </div>
               )}
               <div className="font-sans text-[15px] max-w-none">
