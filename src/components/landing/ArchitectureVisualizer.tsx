@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { architectureFacts } from '@/config/architecture';
 import ArchitectureExplorerModal from './ArchitectureExplorerModal';
@@ -9,10 +10,48 @@ import { ArrowRight } from 'lucide-react';
 export default function ArchitectureVisualizer() {
   const [modalOpen, setModalOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<'ingestion'|'storage'|'generation'>('ingestion');
+  const router = useRouter();
+  const pathname = usePathname();
+
+  // Route change safety
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setModalOpen(false);
+  }, [pathname]);
+
+  // popstate handler for Browser Back
+  useEffect(() => {
+    const handlePopState = () => {
+      if (modalOpen) {
+        setModalOpen(false);
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [modalOpen]);
 
   const openExplorer = (section: 'ingestion'|'storage'|'generation') => {
     setActiveSection(section);
     setModalOpen(true);
+    window.history.pushState({ architectureExplorer: true }, "");
+  };
+
+  const closeExplorer = () => {
+    if (window.history.state?.architectureExplorer) {
+      window.history.back();
+    } else {
+      setModalOpen(false);
+    }
+  };
+
+  const navigateToDeepDive = (section: string) => {
+    const url = `/architecture?section=${section}`;
+    setModalOpen(false);
+    if (window.history.state?.architectureExplorer) {
+      router.replace(url);
+    } else {
+      router.push(url);
+    }
   };
 
   const sections = [
@@ -75,7 +114,8 @@ export default function ArchitectureVisualizer() {
         {modalOpen && (
           <ArchitectureExplorerModal 
             isOpen={modalOpen} 
-            onClose={() => setModalOpen(false)} 
+            onClose={closeExplorer} 
+            onNavigateDeepDive={navigateToDeepDive}
             initialSection={activeSection} 
           />
         )}

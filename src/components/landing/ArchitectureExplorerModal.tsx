@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ArrowRight } from 'lucide-react';
-import Link from 'next/link';
 import { architectureFacts } from '@/config/architecture';
 
 type SectionKey = 'ingestion' | 'storage' | 'generation';
@@ -12,16 +11,22 @@ type SectionKey = 'ingestion' | 'storage' | 'generation';
 interface ArchitectureExplorerModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onNavigateDeepDive: (section: string) => void;
   initialSection?: SectionKey;
 }
 
 export default function ArchitectureExplorerModal({ 
   isOpen, 
   onClose,
+  onNavigateDeepDive,
   initialSection = 'ingestion'
 }: ArchitectureExplorerModalProps) {
   const [activeSection, setActiveSection] = useState<SectionKey>(initialSection);
-  const [activeConceptId, setActiveConceptId] = useState<string | null>(null);
+  const [activeConceptId, setActiveConceptId] = useState<string>(
+    initialSection === 'storage' 
+      ? architectureFacts.storage.systems[0].id 
+      : architectureFacts[initialSection].steps[0].id
+  );
 
   useEffect(() => {
     if (isOpen) {
@@ -94,7 +99,11 @@ export default function ArchitectureExplorerModal({
                   key={section}
                   onClick={() => {
                     setActiveSection(section);
-                    setActiveConceptId(null);
+                    setActiveConceptId(
+                      section === 'storage' 
+                        ? architectureFacts.storage.systems[0].id 
+                        : architectureFacts[section].steps[0].id
+                    );
                   }}
                   className={`px-3 py-1.5 text-sm font-bold font-heading rounded-md transition-colors ${
                     activeSection === section 
@@ -124,7 +133,11 @@ export default function ArchitectureExplorerModal({
               key={section}
               onClick={() => {
                 setActiveSection(section);
-                setActiveConceptId(null);
+                setActiveConceptId(
+                  section === 'storage' 
+                    ? architectureFacts.storage.systems[0].id 
+                    : architectureFacts[section].steps[0].id
+                );
               }}
               className={`flex-1 py-3 px-4 text-sm font-bold font-heading whitespace-nowrap transition-colors ${
                 activeSection === section 
@@ -138,10 +151,10 @@ export default function ArchitectureExplorerModal({
         </div>
 
         {/* Content Area */}
-        <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-y-auto md:overflow-hidden">
+        <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-y-auto overflow-x-hidden md:overflow-hidden">
           
           {/* Main Visualization Area */}
-          <div className="flex-1 p-6 md:p-8 flex flex-col md:overflow-y-auto bg-background/50">
+          <div className="flex-1 p-6 md:p-8 flex flex-col md:overflow-y-auto bg-background/50 overflow-x-hidden">
             <div className="max-w-2xl mb-8">
               <h3 className="text-2xl font-heading font-bold text-primary mb-2">
                 {currentData.title} Pipeline
@@ -151,48 +164,60 @@ export default function ArchitectureExplorerModal({
               </p>
             </div>
 
-            <div className="flex-1 flex flex-col justify-center">
+            <div className="flex-1 flex flex-col">
               {/* Pipeline Nodes */}
-              <div className="flex flex-col md:flex-row gap-2 lg:gap-4 items-stretch md:items-center w-full max-w-4xl mx-auto justify-center">
+              <div className="flex flex-col gap-3 md:gap-4 max-w-xl">
                 <AnimatePresence mode="wait">
                   {items.map((item, idx) => (
-                    <motion.div 
-                      key={`${activeSection}-${item.id}`}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: idx * 0.1, duration: 0.3 }}
-                      className="flex flex-col md:flex-row items-center flex-1 w-full"
-                    >
-                      {/* Card */}
-                      <button
+                    <div key={`${activeSection}-${item.id}`} className="relative">
+                      {/* Vertical Connector Line */}
+                      {idx < items.length - 1 && activeSection !== 'storage' && (
+                        <div className="absolute left-[2.25rem] top-[3.5rem] bottom-[-1rem] w-px bg-border z-0 hidden md:block" />
+                      )}
+                      
+                      <motion.button 
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: idx * 0.05, duration: 0.2 }}
                         onClick={() => setActiveConceptId(item.id)}
-                        className={`flex flex-row md:flex-col items-center gap-4 md:gap-3 p-4 md:p-4 lg:p-6 w-full md:w-28 lg:w-32 rounded-xl border text-left md:text-center transition-all ${
+                        className={`relative z-10 w-full flex items-center gap-4 p-4 rounded-xl border transition-all text-left group ${
                           activeConceptId === item.id 
-                            ? 'bg-primary/10 border-primary ring-1 ring-primary shadow-sm' 
-                            : 'bg-card border-border hover:border-primary/50 hover:bg-accent/30'
+                            ? 'bg-primary/10 border-primary ring-1 ring-primary/30 shadow-[0_0_15px_rgba(249,115,22,0.1)]' 
+                            : 'bg-card/40 border-border/60 hover:border-border hover:bg-card/80'
                         }`}
                         aria-pressed={activeConceptId === item.id}
                       >
-                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
-                          activeConceptId === item.id ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary'
+                        {/* Icon Container */}
+                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                          activeConceptId === item.id 
+                            ? 'bg-primary text-primary-foreground shadow-sm' 
+                            : 'bg-muted text-muted-foreground group-hover:text-foreground'
                         }`}>
                           <item.icon className="w-5 h-5" />
                         </div>
-                        <span className="font-heading font-bold text-sm leading-tight">
-                          {item.title}
-                        </span>
-                      </button>
-
-                      {/* Arrow / Connector */}
-                      {idx < items.length - 1 && activeSection !== 'storage' && (
-                        <div className="hidden md:flex w-8 items-center justify-center text-muted-foreground shrink-0 mx-2">
-                          <ArrowRight className="w-4 h-4" />
+                        
+                        {/* Title & Badge */}
+                        <div className="flex-1 min-w-0 flex items-center justify-between">
+                          <div>
+                            {activeSection !== 'storage' && (
+                              <div className="font-mono text-[10px] uppercase font-bold text-muted-foreground mb-0.5">
+                                Step 0{idx + 1}
+                              </div>
+                            )}
+                            <div className={`font-heading font-bold text-base truncate transition-colors ${
+                              activeConceptId === item.id ? 'text-primary' : 'text-foreground'
+                            }`}>
+                              {item.title}
+                            </div>
+                          </div>
+                          <ArrowRight className={`w-5 h-5 shrink-0 transition-all ${
+                            activeConceptId === item.id 
+                              ? 'text-primary translate-x-1 opacity-100' 
+                              : 'text-muted-foreground/30 opacity-0 group-hover:opacity-100 group-hover:translate-x-0'
+                          }`} />
                         </div>
-                      )}
-                      {idx < items.length - 1 && activeSection !== 'storage' && (
-                        <div className="md:hidden h-6 w-px bg-border my-1" />
-                      )}
-                    </motion.div>
+                      </motion.button>
+                    </div>
                   ))}
                 </AnimatePresence>
               </div>
@@ -206,8 +231,8 @@ export default function ArchitectureExplorerModal({
           </div>
 
           {/* Details Sidebar */}
-          <div className="w-full md:w-[380px] lg:w-[420px] bg-sidebar border-t md:border-t-0 md:border-l border-border shrink-0 flex flex-col md:overflow-y-auto">
-            {activeConcept ? (
+          <div className="w-full md:w-[380px] lg:w-[420px] bg-sidebar border-t md:border-t-0 md:border-l border-border shrink-0 flex flex-col md:overflow-y-auto overflow-x-hidden">
+            {activeConcept && (
               <AnimatePresence mode="popLayout">
                 <motion.div
                   key={activeConcept.id}
@@ -278,27 +303,25 @@ export default function ArchitectureExplorerModal({
                     </div>
                   )}
 
+                  {/* Placeholder for others */}
+                  {!['chunking', 'embedding', 'retrieval'].includes(activeConcept.id) && (
+                    <div className="bg-background border border-border/50 rounded-lg p-6 mt-auto flex items-center justify-center text-center">
+                      <p className="font-mono text-sm text-muted-foreground">
+                        {activeConcept.title} is actively mapped in the KineticLogic pipeline.
+                      </p>
+                    </div>
+                  )}
                 </motion.div>
               </AnimatePresence>
-            ) : (
-              <div className="p-8 h-full flex flex-col items-center justify-center text-center">
-                <div className="w-16 h-16 rounded-full bg-accent flex items-center justify-center mb-4 text-muted-foreground">
-                  <ArrowRight className="w-6 h-6" />
-                </div>
-                <h4 className="text-xl font-heading font-bold text-foreground mb-2">Interactive Pipeline</h4>
-                <p className="text-muted-foreground text-sm">
-                  Click any stage in the {currentData.title.toLowerCase()} pipeline to understand how it works internally.
-                </p>
-              </div>
             )}
           </div>
         </div>
 
         {/* Footer */}
         <div className="p-4 bg-background border-t border-border flex justify-between items-center shrink-0">
-           <Link href={`/architecture?section=${activeSection}`} onClick={onClose} className="text-sm font-bold text-primary hover:underline flex items-center gap-1">
+           <button onClick={() => onNavigateDeepDive(activeSection)} className="text-sm font-bold text-primary hover:underline flex items-center gap-1 focus:outline-none">
              Explore Deep Dive <ArrowRight className="w-4 h-4" />
-           </Link>
+           </button>
         </div>
       </motion.div>
     </div>,
