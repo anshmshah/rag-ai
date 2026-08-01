@@ -86,13 +86,11 @@ export default function ChatSessionPage() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() || isStreaming) return;
+  const executeSend = async (questionText: string) => {
+    if (!questionText.trim() || isStreaming) return;
     
-    const userMsg: Message = { id: `temp-${Date.now()}`, sessionId, role: 'user', content: input, createdAt: new Date().toISOString() };
+    const userMsg: Message = { id: `temp-${Date.now()}`, sessionId, role: 'user', content: questionText, createdAt: new Date().toISOString() };
     setMessages(prev => [...prev, userMsg]);
-    setInput('');
     setIsStreaming(true);
     setStreamingContent('');
 
@@ -116,7 +114,7 @@ export default function ChatSessionPage() {
         sessionId,
         (token, isFinalMode) => {
           if (isFinalMode) {
-            setStreamingContent(''); // Clear the raw stream tokens as final block begins
+            setStreamingContent('');
           } else {
             accumulatedRaw += token;
             setStreamingContent(accumulatedRaw);
@@ -135,10 +133,28 @@ export default function ChatSessionPage() {
           console.error(err);
           setIsStreaming(false);
           abortControllerRef.current = null;
-          setMessages(prev => [...prev, { id: `err-${Date.now()}`, sessionId, role: 'assistant', content: `**Streaming Error:** ${ErrorHandler.handle(err)}`, createdAt: new Date().toISOString() }]);
+          if (err.name !== 'AbortError') {
+            setMessages(prev => [...prev, { id: `err-${Date.now()}`, sessionId, role: 'assistant', content: `**Streaming Error:** ${ErrorHandler.handle(err)}`, createdAt: new Date().toISOString() }]);
+          }
         },
         abortControllerRef.current.signal
       );
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const text = input;
+    setInput('');
+    await executeSend(text);
+  };
+
+  const handleRegenerate = () => {
+    if (isStreaming || messages.length === 0) return;
+    // Find the last user message
+    const lastUserMsg = [...messages].reverse().find(m => m.role === 'user');
+    if (lastUserMsg) {
+      executeSend(lastUserMsg.content);
     }
   };
 
@@ -163,7 +179,7 @@ export default function ChatSessionPage() {
       <div className="flex flex-col items-center justify-center h-[calc(100vh-8rem)] space-y-4 text-center">
         <p className="font-heading text-xl font-bold text-destructive">Session Unavailable</p>
         <p className="font-mono text-sm text-muted-foreground">{error}</p>
-        <Button onClick={() => window.location.reload()} className="bg-primary text-primary-foreground font-mono rounded-none">
+        <Button onClick={() => window.location.reload()} className="bg-primary text-primary-foreground font-mono rounded-lg">
           <RefreshCcw className="w-4 h-4 mr-2" /> Retry
         </Button>
       </div>
@@ -278,6 +294,15 @@ export default function ChatSessionPage() {
               {/* Actions for Assistant */}
               {msg.role === 'assistant' && (
                 <div className="absolute -bottom-10 right-0 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  {index === messages.length - 1 && !isStreaming && (
+                    <button 
+                      onClick={handleRegenerate}
+                      className="flex items-center gap-1.5 px-2.5 py-1.5 bg-card border border-border rounded text-xs font-mono text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shadow-sm"
+                      title="Regenerate response"
+                    >
+                      <RefreshCcw className="w-3.5 h-3.5" /> Regenerate
+                    </button>
+                  )}
                   <button 
                     onClick={() => handleCopy(msg.content, msg.id)}
                     className="flex items-center gap-1.5 px-2.5 py-1.5 bg-card border border-border rounded text-xs font-mono text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shadow-sm"

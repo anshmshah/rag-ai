@@ -48,14 +48,14 @@ export default function ArchitectureVisualizer() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.2 }}
               viewport={{ once: true }}
-              className="flex-1 border border-border bg-card p-6 relative overflow-hidden group hover:border-primary/50 transition-colors"
+              className="flex-1 border border-border/50 bg-card p-6 relative overflow-hidden group hover:border-primary/50 transition-colors rounded-2xl shadow-sm"
             >
               <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
               <h3 className="font-heading text-xl font-bold mb-6 text-primary">{stage.label}</h3>
               
               <div className="space-y-4">
                 {stage.items.map((item, i) => (
-                  <div key={i} className="flex items-center gap-4 bg-background border border-border p-3">
+                  <div key={i} className="flex items-center gap-4 bg-background border border-border/30 p-3 rounded-lg">
                     <div className="w-8 h-8 bg-primary/10 flex items-center justify-center shrink-0">
                       <item.icon className="w-4 h-4 text-primary" />
                     </div>

@@ -23,7 +23,7 @@ export default function FAQAndFooter() {
           <h2 className="font-heading text-4xl font-bold mb-12 text-center">Frequently Asked Questions</h2>
           <div className="space-y-4">
             {faqs.map((faq, i) => (
-              <div key={i} className="border border-border bg-background overflow-hidden">
+              <div key={i} className="border border-border/50 bg-background overflow-hidden rounded-2xl shadow-sm">
                 <button 
                   className="w-full p-6 text-left flex items-center justify-between font-heading text-lg font-bold hover:text-primary transition-colors"
                   onClick={() => setOpenIdx(openIdx === i ? null : i)}

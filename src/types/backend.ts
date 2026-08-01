@@ -5,18 +5,14 @@ export interface User {
 
 export interface ChatSession {
   id: string;
-  userId: string;
   title: string;
   createdAt: string;
   expiresAt: string;
-  deletedAt?: string;
 }
 
 export interface Document {
   id: string;
-  userId: string;
   fileName: string;
-  filePath: string;
   uploadedAt: string;
 }
 
@@ -46,4 +42,18 @@ export interface IngestStatusResponse {
   createdAt: string;
   startedAt?: string;
   finishedAt?: string;
+}
+
+export interface DemoDocumentStatus {
+  name: string;
+  status: string;
+}
+
+export interface DemoInitResponse {
+  alreadyInitialized: boolean;
+  uploaded: number;
+  skipped: number;
+  failed: number;
+  documents: DemoDocumentStatus[];
+  suggestedQuestions: string[];
 }

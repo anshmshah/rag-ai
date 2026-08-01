@@ -38,12 +38,12 @@ export default function LoginPage() {
         const res = await AuthService.login(email, password);
         login(res.token);
         toast.success('Logged in successfully');
-        router.push('/dashboard');
+        router.push('/');
       } else {
         const res = await AuthService.login(email, password);
         login(res.token);
         toast.success('Logged in successfully');
-        router.push('/dashboard');
+        router.push('/');
       }
     } catch (err: any) {
       const msg = ErrorHandler.handle(err);
@@ -69,7 +69,7 @@ export default function LoginPage() {
   if (backendFailed) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-        <div className="w-full max-w-sm border border-border bg-card p-8 shadow-2xl flex flex-col items-center text-center space-y-6">
+        <div className="w-full max-w-sm border border-border bg-card p-8 shadow-2xl flex flex-col items-center text-center space-y-6 rounded-2xl">
           <div className="w-16 h-16 bg-destructive/10 border border-destructive flex items-center justify-center">
             <ServerOff className="w-8 h-8 text-destructive" />
           </div>
@@ -79,10 +79,10 @@ export default function LoginPage() {
               The .NET 8 backend is unreachable. You cannot authenticate at this time.
             </p>
           </div>
-          <Button onClick={acceptDemoMode} className="w-full rounded-none bg-primary text-primary-foreground hover:bg-primary/90 h-12">
+          <Button onClick={acceptDemoMode} className="w-full rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 h-12">
             Continue in Demo Mode
           </Button>
-          <Button variant="ghost" onClick={() => setBackendFailed(false)} className="w-full rounded-none text-muted-foreground hover:text-foreground">
+          <Button variant="ghost" onClick={() => setBackendFailed(false)} className="w-full rounded-lg text-muted-foreground hover:text-foreground">
             Retry Connection
           </Button>
         </div>
@@ -92,7 +92,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-sm border border-border bg-card p-8 shadow-2xl">
+      <div className="w-full max-w-sm border border-border/50 bg-card p-8 shadow-2xl rounded-2xl">
         <div className="flex flex-col items-center mb-8">
           <div className="w-8 h-8 bg-primary mb-4" />
           <h1 className="font-heading text-2xl font-bold text-card-foreground">Access Console</h1>
@@ -136,7 +136,7 @@ export default function LoginPage() {
             />
           </div>
 
-          <Button type="submit" disabled={loading} className="w-full rounded-none h-12 bg-primary text-primary-foreground hover:bg-primary/90 mt-4">
+          <Button type="submit" disabled={loading} className="w-full rounded-lg h-12 bg-primary text-primary-foreground hover:bg-primary/90 mt-4">
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : isRegister ? "Create Account" : "Authenticate"}
           </Button>
         </form>

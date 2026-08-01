@@ -5,6 +5,17 @@ export interface HealthResponse {
   version: string;
   timestamp: string;
   latencyMs: number;
+  checks?: {
+    api: string;
+    database: string;
+    qdrant: string;
+    storage: string;
+    backgroundWorker: string;
+    configuration: {
+      status: string;
+      missingKeys: string[];
+    };
+  };
 }
 
 export class HealthService {
@@ -20,6 +31,7 @@ export class HealthService {
         version: res?.version || '2.0.0',
         timestamp: res?.timestamp || new Date().toISOString(),
         latencyMs,
+        checks: res?.checks
       };
     } catch (error) {
       console.warn('Health check failed, returning degraded status:', error);

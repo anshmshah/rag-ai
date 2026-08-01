@@ -41,7 +41,7 @@ export default function TryDemoPage() {
     <div className="min-h-screen bg-background flex flex-col items-center justify-center relative overflow-hidden p-4">
       <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/10 via-background to-background opacity-50 blur-3xl pointer-events-none" />
       
-      <div className="relative z-10 max-w-md w-full p-8 border border-border bg-card shadow-2xl">
+      <div className="relative z-10 max-w-md w-full p-8 border border-border/50 bg-card shadow-2xl rounded-2xl">
         <h1 className="font-heading text-2xl font-bold mb-8 text-card-foreground">Workspace Initialization</h1>
         
         {status === 'checking' && (
@@ -62,7 +62,7 @@ export default function TryDemoPage() {
                 Could not establish a connection to the .NET 8 API. The production services might be offline.
               </p>
             </div>
-            <Button onClick={acceptDemoMode} className="w-full rounded-none bg-primary text-primary-foreground hover:bg-primary/90 h-12">
+            <Button onClick={acceptDemoMode} className="w-full rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 h-12 shadow-sm">
               Continue in Demo Mode
             </Button>
           </div>

@@ -39,13 +39,14 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: var(--radius);
-  --radius-md: var(--radius);
+  
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: var(--radius);
-  --radius-2xl: var(--radius);
-  --radius-3xl: var(--radius);
-  --radius-4xl: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
 }
 
 /* Force dark mode tokens globally since it is a dark-theme only enterprise app */
@@ -53,10 +54,10 @@
   --background: #000000;
   --foreground: #FFFFFF;
   
-  --card: #1A1A1A;
+  --card: #141414; /* Slightly darker than 1A1A1A for premium depth */
   --card-foreground: #FFFFFF;
   
-  --popover: #262626;
+  --popover: #1A1A1A;
   --popover-foreground: #FFFFFF;
   
   --primary: #FF5722;
@@ -74,7 +75,7 @@
   --destructive: #93000A;
   --destructive-foreground: #FFDAD6;
   
-  --border: color-mix(in srgb, #FFFFFF 20%, transparent);
+  --border: color-mix(in srgb, #FFFFFF 12%, transparent); /* Softer borders */
   --input: #1A1A1A;
   --ring: #FF5722;
   
@@ -84,16 +85,16 @@
   --chart-4: #5B4039;
   --chart-5: #FFB5A0;
   
-  /* Strictly sharp corners per Design.md */
-  --radius: 0rem;
+  /* Premium UI Foundation Radius System */
+  --radius: 0.75rem; /* 12px base radius for inputs, buttons. lg=12px, md=10px, sm=8px, xl=16px, 2xl=20px */
   
-  --sidebar: #000000;
+  --sidebar: #050505; /* Deep rich dark sidebar */
   --sidebar-foreground: #FFFFFF;
   --sidebar-primary: #FF5722;
   --sidebar-primary-foreground: #000000;
   --sidebar-accent: #1A1A1A;
   --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: color-mix(in srgb, #FFFFFF 20%, transparent);
+  --sidebar-border: color-mix(in srgb, #FFFFFF 12%, transparent); /* Softer sidebar border */
   --sidebar-ring: #FF5722;
 }
 

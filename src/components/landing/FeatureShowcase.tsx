@@ -29,7 +29,7 @@ export default function FeatureShowcase() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1 }}
               viewport={{ once: true }}
-              className="p-8 border border-border bg-background hover:border-primary/50 transition-colors group"
+              className="p-8 border border-border/50 bg-background hover:border-primary/50 transition-colors group rounded-2xl shadow-sm"
             >
               <f.icon className="w-8 h-8 text-primary mb-6 group-hover:scale-110 transition-transform" />
               <h3 className="font-heading text-xl font-bold mb-3">{f.title}</h3>

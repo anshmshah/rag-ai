@@ -38,8 +38,8 @@ export default function RootLayout({
         <Toaster 
           position="bottom-right" 
           toastOptions={{
-            className: 'font-mono text-sm border border-border bg-background text-foreground shadow-lg rounded-none',
-            style: { borderRadius: '0', background: 'var(--background)', color: 'var(--foreground)' }
+            className: 'font-mono text-sm border border-border bg-background text-foreground shadow-lg rounded-lg',
+            style: { background: 'var(--background)', color: 'var(--foreground)' }
           }} 
         />
       </body>

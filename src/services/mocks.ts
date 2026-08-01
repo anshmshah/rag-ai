@@ -6,14 +6,14 @@ export const mockUser: User = {
 };
 
 export const mockDocuments: Document[] = [
-  { id: 'doc-1', userId: 'demo-user-123', fileName: 'Q3_Financial_Report.pdf', filePath: '/docs/q3.pdf', uploadedAt: new Date(Date.now() - 86400000).toISOString() },
-  { id: 'doc-2', userId: 'demo-user-123', fileName: 'Security_Compliance_2026.pdf', filePath: '/docs/sec.pdf', uploadedAt: new Date(Date.now() - 172800000).toISOString() },
-  { id: 'doc-3', userId: 'demo-user-123', fileName: 'Employee_Handbook.pdf', filePath: '/docs/emp.pdf', uploadedAt: new Date(Date.now() - 259200000).toISOString() },
+  { id: 'doc-1', fileName: 'Q3_Financial_Report.pdf', uploadedAt: new Date(Date.now() - 86400000).toISOString() },
+  { id: 'doc-2', fileName: 'Security_Compliance_2026.pdf', uploadedAt: new Date(Date.now() - 172800000).toISOString() },
+  { id: 'doc-3', fileName: 'Employee_Handbook.pdf', uploadedAt: new Date(Date.now() - 259200000).toISOString() },
 ];
 
 export const mockSessions: ChatSession[] = [
-  { id: 'sess-1', userId: 'demo-user-123', title: 'Q3 Earnings Analysis', createdAt: new Date(Date.now() - 3600000).toISOString(), expiresAt: new Date(Date.now() + 86400000 * 7).toISOString() },
-  { id: 'sess-2', userId: 'demo-user-123', title: 'SOC2 Compliance Audit', createdAt: new Date(Date.now() - 7200000).toISOString(), expiresAt: new Date(Date.now() + 86400000 * 7).toISOString() },
+  { id: 'sess-1', title: 'Q3 Earnings Analysis', createdAt: new Date(Date.now() - 3600000).toISOString(), expiresAt: new Date(Date.now() + 86400000 * 7).toISOString() },
+  { id: 'sess-2', title: 'SOC2 Compliance Audit', createdAt: new Date(Date.now() - 7200000).toISOString(), expiresAt: new Date(Date.now() + 86400000 * 7).toISOString() },
 ];
 
 export const mockMessages: Record<string, Message[]> = {

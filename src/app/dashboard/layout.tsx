@@ -15,11 +15,29 @@ import {
 } from 'lucide-react';
 import { useDemoStore } from '@/stores/demoStore';
 
+// Helper to decode JWT
+function parseJwt (token: string) {
+  try {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+    return JSON.parse(jsonPayload);
+  } catch (e) {
+    return null;
+  }
+}
+
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, logout } = useAuthStore();
+  const { isAuthenticated, logout, token } = useAuthStore();
   const isDemoMode = useDemoStore(state => state.isDemoMode);
   const router = useRouter();
   const pathname = usePathname();
+  
+  const userEmail = isDemoMode 
+    ? 'recruiter@enterprise-saas.com' 
+    : (token ? parseJwt(token)?.email : 'Unknown User');
 
   useEffect(() => {
     if (!isAuthenticated && !isDemoMode) {
@@ -51,10 +69,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
             return (
               <Link key={item.name} href={item.href}
-                className={`flex items-center gap-3 px-3 py-2 text-sm font-mono transition-colors ${
+                className={`flex items-center gap-3 px-3 py-2 text-sm font-mono transition-colors rounded-md ${
                   isActive 
-                    ? 'bg-sidebar-accent text-sidebar-accent-foreground border-l-2 border-primary' 
-                    : 'text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/50 border-l-2 border-transparent'
+                    ? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-sm' 
+                    : 'text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/50'
                 }`}
               >
                 <item.icon className="w-4 h-4" />
@@ -64,8 +82,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           })}
         </nav>
 
-        <div className="p-4 border-t border-border">
-          <button onClick={() => { logout(); router.push('/'); }} className="flex items-center gap-3 px-3 py-2 text-sm font-mono text-sidebar-foreground/70 hover:text-destructive transition-colors w-full">
+        <div className="p-4 border-t border-border bg-sidebar-accent/20">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 bg-primary/20 text-primary flex items-center justify-center font-bold font-heading shrink-0 border border-primary/30 rounded-xl">
+              {userEmail ? userEmail.charAt(0).toUpperCase() : 'U'}
+            </div>
+            <div className="flex flex-col overflow-hidden">
+              <span className="font-heading font-bold text-sm truncate text-sidebar-foreground">{userEmail ? userEmail.split('@')[0] : 'User'}</span>
+              <span className="font-mono text-xs text-muted-foreground truncate" title={userEmail || ''}>{userEmail || 'user@example.com'}</span>
+            </div>
+          </div>
+          <button onClick={() => { logout(); router.push('/'); }} className="flex items-center gap-3 px-3 py-2 text-sm font-mono text-sidebar-foreground hover:bg-destructive hover:text-destructive-foreground transition-colors w-full border border-transparent hover:border-destructive rounded-md">
             <LogOut className="w-4 h-4" />
             Sign Out
           </button>
@@ -85,8 +112,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             )}
           </div>
           {isDemoMode && (
-            <div className="px-3 py-1 bg-primary/10 border border-primary/30 text-primary text-xs font-mono flex items-center gap-2">
-              <span className="w-2 h-2 bg-primary animate-pulse" />
+            <div className="px-3 py-1 bg-primary/10 border border-primary/30 text-primary text-xs font-mono flex items-center gap-2 rounded-md">
+              <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
               DEMO MODE
             </div>
           )}

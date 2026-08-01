@@ -5,6 +5,7 @@ import { HealthService, HealthResponse } from '@/services/HealthService';
 import { Activity, RefreshCcw, Clock, ShieldCheck, Server, AlertTriangle, XCircle, Info } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formatDistanceToNow, format } from 'date-fns';
+import { Database, HardDrive, Cpu, Cog, LayoutGrid, Key } from 'lucide-react';
 
 interface TimelineEvent {
   time: string;
@@ -91,7 +92,7 @@ export default function HealthDashboardPage() {
     return (
       <div className="max-w-4xl mx-auto space-y-6">
         <h1 className="font-heading text-3xl font-bold">System Health</h1>
-        <div className="border border-border bg-card p-12 flex flex-col items-center text-center space-y-4">
+        <div className="border border-border/50 bg-card p-12 flex flex-col items-center text-center space-y-4 rounded-2xl shadow-sm">
           <AlertTriangle className="w-12 h-12 text-destructive" />
           <p className="font-mono text-muted-foreground">{error}</p>
           <button 
@@ -122,14 +123,14 @@ export default function HealthDashboardPage() {
         </div>
         
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground bg-muted/50 px-3 py-1.5 border border-border">
+          <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground bg-muted/50 px-3 py-1.5 border border-border/50 rounded-lg">
             <RefreshCcw className="w-3 h-3" />
             Auto Refresh: 30s
           </div>
           <button 
             onClick={() => fetchHealth(true)}
             disabled={loading || refreshing}
-            className="flex items-center gap-2 px-4 py-2 border border-border bg-card hover:bg-muted text-sm font-mono transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 border border-border/50 bg-card hover:bg-muted text-sm font-mono transition-colors disabled:opacity-50 rounded-lg"
           >
             <RefreshCcw className={`w-4 h-4 ${(loading || refreshing) ? 'animate-spin' : ''}`} />
             Refresh
@@ -139,13 +140,13 @@ export default function HealthDashboardPage() {
 
       {loading && !health ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-2 border border-border bg-card p-6 h-48 animate-pulse" />
-          <div className="border border-border bg-card p-6 h-48 animate-pulse" />
+          <div className="md:col-span-2 border border-border/50 bg-card p-6 h-48 animate-pulse rounded-2xl shadow-sm" />
+          <div className="border border-border/50 bg-card p-6 h-48 animate-pulse rounded-2xl shadow-sm" />
         </div>
       ) : health ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Main Status Card */}
-          <div className="md:col-span-2 border border-border bg-card p-8 flex flex-col justify-center relative overflow-hidden group hover:border-primary/20 transition-colors">
+          <div className="md:col-span-2 border border-border/50 bg-card p-8 flex flex-col justify-center relative overflow-hidden group hover:border-primary/20 transition-colors rounded-2xl shadow-sm">
             <div className={`absolute top-0 left-0 w-1 h-full ${health.status.toLowerCase().includes('offline') ? 'bg-destructive' : health.status.toLowerCase().includes('healthy') ? 'bg-green-500' : 'bg-yellow-500'}`} />
             
             <div className="flex items-start justify-between">
@@ -181,7 +182,7 @@ export default function HealthDashboardPage() {
           </div>
 
           {/* System Info Card */}
-          <div className="border border-border bg-card p-6 space-y-6 hover:border-primary/20 transition-colors">
+          <div className="border border-border/50 bg-card p-6 space-y-6 hover:border-primary/20 transition-colors rounded-2xl shadow-sm">
             <h3 className="font-heading text-lg font-bold flex items-center gap-2 border-b border-border/50 pb-2">
               <Info className="w-5 h-5 text-muted-foreground" /> System Info
             </h3>
@@ -203,7 +204,7 @@ export default function HealthDashboardPage() {
           </div>
 
           {/* Timeline Card */}
-          <div className="md:col-span-3 border border-border bg-card p-6 hover:border-primary/20 transition-colors">
+          <div className="md:col-span-3 border border-border/50 bg-card p-6 hover:border-primary/20 transition-colors rounded-2xl shadow-sm">
             <h3 className="font-heading text-lg font-bold flex items-center gap-2 border-b border-border/50 pb-4 mb-4">
               <Clock className="w-5 h-5 text-muted-foreground" /> Status Timeline
             </h3>
@@ -212,7 +213,7 @@ export default function HealthDashboardPage() {
               <div className="flex items-center gap-2 overflow-x-auto pb-2">
                 {timeline.map((event, i) => (
                   <div key={i} className="flex items-center shrink-0">
-                    <div className="flex flex-col items-center gap-2 p-3 border border-border/50 bg-muted/20 min-w-[120px]">
+                    <div className="flex flex-col items-center gap-2 p-3 border border-border/50 bg-muted/20 min-w-[120px] rounded-xl">
                       <span className="text-xs font-mono text-muted-foreground">{event.time}</span>
                       <span className={`text-sm font-bold ${event.status.toLowerCase().includes('offline') ? 'text-destructive' : event.status.toLowerCase().includes('healthy') ? 'text-green-500' : 'text-yellow-500'}`}>
                         {getDisplayStatus(event.status)}
@@ -228,9 +229,44 @@ export default function HealthDashboardPage() {
               <p className="text-sm text-muted-foreground font-mono">No timeline data available.</p>
             )}
           </div>
+
+          {/* Service Status Cards */}
+          {health.checks && (
+            <div className="md:col-span-3 mt-4 space-y-4">
+              <h3 className="font-heading text-xl font-bold flex items-center gap-2 border-b border-border/50 pb-2">
+                <LayoutGrid className="w-5 h-5 text-primary" /> Core Services
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[
+                  { label: 'API Layer', status: health.checks.api, icon: <Activity className="w-5 h-5" /> },
+                  { label: 'SQL Database', status: health.checks.database, icon: <Database className="w-5 h-5" /> },
+                  { label: 'Qdrant Vector DB', status: health.checks.qdrant, icon: <Server className="w-5 h-5" /> },
+                  { label: 'File Storage', status: health.checks.storage, icon: <HardDrive className="w-5 h-5" /> },
+                  { label: 'Background Workers', status: health.checks.backgroundWorker, icon: <Cpu className="w-5 h-5" /> },
+                  { label: 'Configuration', status: health.checks.configuration?.status || 'Unknown', icon: <Cog className="w-5 h-5" />, extra: health.checks.configuration?.missingKeys?.length ? `${health.checks.configuration.missingKeys.length} Missing Keys` : null }
+                ].map((service, idx) => (
+                  <div key={idx} className="border border-border/50 bg-card p-4 flex items-center justify-between group hover:border-primary/30 transition-colors rounded-xl shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <div className={`p-2 rounded-lg bg-muted ${service.status.toLowerCase().includes('healthy') ? 'text-green-500 group-hover:bg-green-500/10' : 'text-destructive group-hover:bg-destructive/10'} transition-colors`}>
+                        {service.icon}
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="font-semibold">{service.label}</span>
+                        {service.extra && <span className="text-xs text-destructive flex items-center gap-1 mt-0.5"><Key className="w-3 h-3"/> {service.extra}</span>}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className={`w-2 h-2 rounded-full ${service.status.toLowerCase().includes('healthy') ? 'bg-green-500' : 'bg-destructive animate-pulse'}`} />
+                      <span className="text-xs font-mono font-medium text-muted-foreground uppercase">{service.status}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       ) : (
-        <div className="border border-border bg-card p-12 text-center text-muted-foreground font-mono">
+        <div className="border border-border/50 bg-card p-12 text-center text-muted-foreground font-mono rounded-2xl shadow-sm">
           No health information is currently available.
         </div>
       )}

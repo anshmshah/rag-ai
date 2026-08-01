@@ -150,13 +150,13 @@ export default function SessionsPage() {
             placeholder="Search sessions..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-card border border-border pl-10 pr-4 py-2 font-mono text-sm focus:outline-none focus:border-primary transition-colors"
+            className="w-full bg-card border border-border/50 pl-10 pr-4 py-2 font-mono text-sm focus:outline-none focus:border-primary transition-colors rounded-lg"
           />
         </div>
         <select
           value={sortOrder}
           onChange={(e) => setSortOrder(e.target.value as any)}
-          className="bg-card border border-border px-4 py-2 font-mono text-sm focus:outline-none focus:border-primary transition-colors"
+          className="bg-card border border-border/50 px-4 py-2 font-mono text-sm focus:outline-none focus:border-primary transition-colors rounded-lg"
         >
           <option value="newest">Newest First</option>
           <option value="oldest">Oldest First</option>
@@ -176,7 +176,7 @@ export default function SessionsPage() {
       ) : loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1,2,3,4,5,6].map(i => (
-            <div key={i} className="border border-border bg-card p-6 h-32 animate-pulse flex flex-col justify-between">
+            <div key={i} className="border border-border/50 bg-card p-6 h-32 animate-pulse flex flex-col justify-between rounded-xl shadow-sm">
               <div className="h-5 bg-muted w-3/4 mb-4" />
               <div className="flex justify-between items-center">
                 <div className="h-4 bg-muted w-1/3" />
@@ -186,7 +186,7 @@ export default function SessionsPage() {
           ))}
         </div>
       ) : sessions.length === 0 ? (
-        <div className="border border-border bg-card p-16 flex flex-col items-center justify-center text-center space-y-6">
+        <div className="border border-border/50 bg-card p-16 flex flex-col items-center justify-center text-center space-y-6 rounded-2xl shadow-sm">
           <MessageSquare className="w-16 h-16 text-muted-foreground" />
           <div>
             <h2 className="font-heading text-xl font-bold">No conversations yet</h2>
@@ -205,7 +205,7 @@ export default function SessionsPage() {
             <div 
               key={session.id}
               onClick={() => router.push(`/dashboard/chat/${session.id}`)}
-              className="group border border-border bg-card hover:border-primary/50 transition-colors p-6 cursor-pointer flex flex-col justify-between space-y-4 relative overflow-hidden"
+              className="group border border-border/50 bg-card hover:border-primary/50 transition-colors p-6 cursor-pointer flex flex-col justify-between space-y-4 relative overflow-hidden rounded-xl shadow-sm"
             >
               <div className="flex justify-between items-start gap-4">
                 <h3 className="font-heading font-semibold text-lg truncate flex-1">{session.title}</h3>
@@ -246,7 +246,7 @@ export default function SessionsPage() {
       {/* Create Dialog */}
       {showCreate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
-          <div className="bg-card border border-border p-6 max-w-md w-full shadow-xl space-y-6">
+          <div className="bg-card border border-border/50 p-6 max-w-md w-full shadow-xl space-y-6 rounded-2xl">
             <h2 className="font-heading text-xl font-bold">New Chat Session</h2>
             <div className="space-y-4">
               <div className="space-y-2">
@@ -256,19 +256,19 @@ export default function SessionsPage() {
                   value={newTitle} 
                   onChange={e => setNewTitle(e.target.value)}
                   placeholder="e.g. Q4 Financials Analysis"
-                  className="w-full bg-background border border-border px-4 py-2 font-mono text-sm focus:outline-none focus:border-primary transition-colors"
+                  className="w-full bg-background border border-border/50 px-4 py-2 font-mono text-sm focus:outline-none focus:border-primary transition-colors rounded-lg"
                   autoFocus
                 />
               </div>
               <div className="space-y-2">
                 <label className="font-mono text-xs uppercase text-muted-foreground">Conversation Mode</label>
                 <div className="grid grid-cols-2 gap-4">
-                  <label className={`border border-border p-4 cursor-pointer flex flex-col space-y-1 transition-colors ${newMode === 'rag' ? 'bg-primary/10 border-primary' : 'bg-background hover:bg-muted'}`}>
+                  <label className={`border border-border/50 p-4 cursor-pointer flex flex-col space-y-1 transition-colors rounded-xl ${newMode === 'rag' ? 'bg-primary/10 border-primary' : 'bg-background hover:bg-muted'}`}>
                     <input type="radio" name="mode" value="rag" checked={newMode === 'rag'} onChange={() => setNewMode('rag')} className="sr-only" />
                     <span className="font-heading font-bold text-sm">Document RAG</span>
                     <span className="font-mono text-xs text-muted-foreground">Ask questions against uploaded PDFs.</span>
                   </label>
-                  <label className={`border border-border p-4 cursor-pointer flex flex-col space-y-1 transition-colors ${newMode === 'general' ? 'bg-primary/10 border-primary' : 'bg-background hover:bg-muted'}`}>
+                  <label className={`border border-border/50 p-4 cursor-pointer flex flex-col space-y-1 transition-colors rounded-xl ${newMode === 'general' ? 'bg-primary/10 border-primary' : 'bg-background hover:bg-muted'}`}>
                     <input type="radio" name="mode" value="general" checked={newMode === 'general'} onChange={() => setNewMode('general')} className="sr-only" />
                     <span className="font-heading font-bold text-sm">General Chat</span>
                     <span className="font-mono text-xs text-muted-foreground">Standard AI conversation.</span>
@@ -299,7 +299,7 @@ export default function SessionsPage() {
       {/* Rename Dialog */}
       {renameTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
-          <div className="bg-card border border-border p-6 max-w-md w-full shadow-xl space-y-6">
+          <div className="bg-card border border-border/50 p-6 max-w-md w-full shadow-xl space-y-6 rounded-2xl">
             <h2 className="font-heading text-xl font-bold">Rename Session</h2>
             <div className="space-y-2">
               <label className="font-mono text-xs uppercase text-muted-foreground">Session Title</label>
@@ -307,7 +307,7 @@ export default function SessionsPage() {
                 type="text" 
                 value={renameTitle} 
                 onChange={e => setRenameTitle(e.target.value)}
-                className="w-full bg-background border border-border px-4 py-2 font-mono text-sm focus:outline-none focus:border-primary transition-colors"
+                className="w-full bg-background border border-border/50 px-4 py-2 font-mono text-sm focus:outline-none focus:border-primary transition-colors rounded-lg"
                 autoFocus
               />
             </div>

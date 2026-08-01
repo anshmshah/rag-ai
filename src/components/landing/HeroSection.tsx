@@ -75,16 +75,16 @@ export default function HeroSection() {
         </motion.p>
 
         <motion.div variants={fadeUp} className="flex flex-wrap items-center justify-center gap-4">
-          <Link href="/try-demo" className={buttonVariants({ size: "lg", className: "rounded-none bg-primary text-primary-foreground hover:bg-primary/90 px-8 h-14 text-lg" })}>
+          <Link href="/try-demo" className={buttonVariants({ size: "lg", className: "rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 px-8 h-14 text-lg" })}>
             Try Demo
           </Link>
-          <Link href={LIVE_DEMO_URL} target="_blank" className={buttonVariants({ variant: "outline", size: "lg", className: "rounded-none border-border hover:bg-muted text-foreground px-8 h-14 text-lg" })}>
+          <Link href={LIVE_DEMO_URL} target="_blank" className={buttonVariants({ variant: "outline", size: "lg", className: "rounded-xl border-border hover:bg-muted text-foreground px-8 h-14 text-lg" })}>
             Live Demo
           </Link>
-          <Link href="/login" className={buttonVariants({ variant: "ghost", size: "lg", className: "rounded-none text-muted-foreground hover:text-foreground px-8 h-14 text-lg" })}>
+          <Link href="/login" className={buttonVariants({ variant: "ghost", size: "lg", className: "rounded-xl text-muted-foreground hover:text-foreground px-8 h-14 text-lg" })}>
             Login
           </Link>
-          <Link href={GITHUB_REPOSITORY_URL} target="_blank" className={buttonVariants({ variant: "ghost", size: "lg", className: "rounded-none text-muted-foreground hover:text-foreground px-8 h-14 text-lg" })}>
+          <Link href={GITHUB_REPOSITORY_URL} target="_blank" className={buttonVariants({ variant: "ghost", size: "lg", className: "rounded-xl text-muted-foreground hover:text-foreground px-8 h-14 text-lg" })}>
             GitHub
           </Link>
         </motion.div>

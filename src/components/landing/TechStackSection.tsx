@@ -24,7 +24,7 @@ function SystemHealthWidget() {
   const isOnline = health.status !== 'Offline';
 
   return (
-    <div className="border border-border bg-card p-6 flex flex-col gap-4 font-mono text-xs w-full max-w-sm shadow-2xl">
+    <div className="border border-border/50 bg-card p-6 flex flex-col gap-4 font-mono text-xs w-full max-w-sm shadow-2xl rounded-2xl">
       <div className="flex items-center justify-between border-b border-border pb-3">
         <span className="flex items-center gap-2 font-bold text-foreground">
           <Activity className="w-4 h-4 text-primary" /> SYSTEM STATUS
@@ -59,7 +59,7 @@ export default function TechStackSection() {
             </p>
             <div className="flex flex-wrap gap-2">
               {['.NET 8', 'PostgreSQL', 'Qdrant', 'Groq', 'Jina AI', 'Next.js 15', 'Tailwind v4'].map(tech => (
-                <span key={tech} className="px-3 py-1 border border-border bg-card text-sm font-mono">{tech}</span>
+                <span key={tech} className="px-3 py-1 border border-border/50 bg-card text-sm font-mono rounded-md">{tech}</span>
               ))}
             </div>
           </div>

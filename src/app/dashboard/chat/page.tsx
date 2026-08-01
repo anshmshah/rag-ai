@@ -43,7 +43,7 @@ export default function NewChatPage() {
             required
             autoFocus
           />
-          <Button type="submit" disabled={loading} className="w-full h-12 text-lg rounded-none bg-primary text-primary-foreground hover:bg-primary/90">
+          <Button type="submit" disabled={loading} className="w-full h-12 text-lg rounded-lg bg-primary text-primary-foreground hover:bg-primary/90">
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Establish Context"}
           </Button>
         </form>

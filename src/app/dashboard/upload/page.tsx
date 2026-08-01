@@ -137,7 +137,7 @@ export default function UploadPage() {
       <div 
         {...getRootProps()} 
         aria-label="Upload document area"
-        className={`border-2 border-dashed p-8 md:p-16 flex flex-col items-center justify-center transition-colors ${
+        className={`border-2 border-dashed p-8 md:p-16 flex flex-col items-center justify-center transition-colors rounded-2xl ${
           uploading ? 'opacity-90 cursor-not-allowed bg-muted border-border' : 
           isDragActive ? 'border-primary bg-primary/5 cursor-pointer' : 'border-border bg-card hover:bg-muted cursor-pointer'
         }`}
@@ -156,9 +156,9 @@ export default function UploadPage() {
                 <p className="font-mono text-sm text-muted-foreground">Analyzing document...</p>
               )}
             </div>
-            <div className="w-full h-3 bg-muted rounded-full overflow-hidden border border-border">
+            <div className="w-full h-3 bg-muted rounded-full overflow-hidden border border-border/50">
               <div 
-                className="h-full bg-primary transition-all duration-300" 
+                className="h-full bg-primary transition-all duration-300 rounded-full" 
                 style={{ width: progressStr }} 
                 role="progressbar"
                 aria-valuenow={progressPct}
@@ -176,10 +176,10 @@ export default function UploadPage() {
               <p className="font-mono text-sm text-muted-foreground mt-2">The vectors are now available for RAG queries.</p>
             </div>
             <div className="flex flex-col sm:flex-row gap-4 w-full justify-center mt-4">
-              <Link href="/dashboard/documents" onClick={(e) => e.stopPropagation()} className="px-6 py-3 bg-primary text-primary-foreground text-sm font-mono hover:bg-primary/90 transition-colors flex items-center justify-center gap-2">
+              <Link href="/dashboard/documents" onClick={(e) => e.stopPropagation()} className="px-6 py-3 bg-primary text-primary-foreground text-sm font-mono hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 rounded-lg">
                 View Documents <ArrowRight className="w-4 h-4" />
               </Link>
-              <Link href="/dashboard/chat" onClick={(e) => e.stopPropagation()} className="px-6 py-3 border border-border bg-card text-foreground text-sm font-mono hover:bg-muted transition-colors flex items-center justify-center gap-2">
+              <Link href="/dashboard/chat" onClick={(e) => e.stopPropagation()} className="px-6 py-3 border border-border/50 bg-card text-foreground text-sm font-mono hover:bg-muted transition-colors flex items-center justify-center gap-2 rounded-lg">
                 Create Chat Session
               </Link>
             </div>
@@ -195,10 +195,10 @@ export default function UploadPage() {
               <p className="font-mono text-sm text-muted-foreground mt-2">{errorMessage}</p>
             </div>
             <div className="flex flex-col sm:flex-row gap-4 w-full justify-center mt-4">
-              <Link href="/dashboard/documents" onClick={(e) => e.stopPropagation()} className="px-6 py-3 bg-primary text-primary-foreground text-sm font-mono hover:bg-primary/90 transition-colors flex items-center justify-center">
+              <Link href="/dashboard/documents" onClick={(e) => e.stopPropagation()} className="px-6 py-3 bg-primary text-primary-foreground text-sm font-mono hover:bg-primary/90 transition-colors flex items-center justify-center rounded-lg">
                 Go to Documents
               </Link>
-              <button onClick={(e) => { e.stopPropagation(); resetState(); }} className="px-6 py-3 border border-border bg-card text-foreground text-sm font-mono hover:bg-muted transition-colors">
+              <button onClick={(e) => { e.stopPropagation(); resetState(); }} className="px-6 py-3 border border-border/50 bg-card text-foreground text-sm font-mono hover:bg-muted transition-colors rounded-lg">
                 Upload Another File
               </button>
             </div>
@@ -210,7 +210,7 @@ export default function UploadPage() {
               <p className="font-heading text-xl font-bold text-destructive">Upload Failed</p>
               <p className="font-mono text-sm text-muted-foreground mt-2">{errorMessage}</p>
             </div>
-            <button onClick={(e) => { e.stopPropagation(); resetState(); }} className="px-6 py-3 bg-primary text-primary-foreground text-sm font-mono hover:bg-primary/90 transition-colors flex items-center gap-2">
+            <button onClick={(e) => { e.stopPropagation(); resetState(); }} className="px-6 py-3 bg-primary text-primary-foreground text-sm font-mono hover:bg-primary/90 transition-colors flex items-center gap-2 rounded-lg">
               <RefreshCcw className="w-4 h-4" /> Retry
             </button>
           </div>
