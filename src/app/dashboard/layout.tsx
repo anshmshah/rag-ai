@@ -14,6 +14,7 @@ import {
   LogOut
 } from 'lucide-react';
 import { useDemoStore } from '@/stores/demoStore';
+import GuidedDemoGuide from '@/components/dashboard/GuidedDemoGuide';
 
 // Helper to decode JWT
 function parseJwt (token: string) {
@@ -122,6 +123,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           {children}
         </div>
       </main>
+
+      {/* Floating Guided Demo Tour */}
+      <GuidedDemoGuide />
     </div>
   );
 }

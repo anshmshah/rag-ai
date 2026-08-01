@@ -5,13 +5,14 @@ import { useParams } from 'next/navigation';
 import { ChatService } from '@/services/ChatService';
 import { SessionService } from '@/services/SessionService';
 import { Message, ChatSession } from '@/types/backend';
-import { Send, Loader2, Bot, User, Copy, Check, StopCircle, RefreshCcw } from 'lucide-react';
+import { Send, Loader2, Bot, User, Copy, Check, StopCircle, RefreshCcw, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ReactMarkdown, { Components } from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import remarkGfm from 'remark-gfm';
 import 'highlight.js/styles/github-dark.css';
 import { ErrorHandler } from '@/utils/ErrorHandler';
+import { useGuidedDemoStore } from '@/stores/guidedDemoStore';
 import toast from 'react-hot-toast';
 
 export default function ChatSessionPage() {
@@ -30,8 +31,18 @@ export default function ChatSessionPage() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   
   const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const isScrolledToBottom = useRef(true);
+
+  const {
+    isGuidedDemoActive,
+    demoSessionId,
+    suggestedQuestions,
+    completeFirstQuery,
+  } = useGuidedDemoStore();
+
+  const isCurrentDemoSession = Boolean(isGuidedDemoActive && demoSessionId && sessionId === demoSessionId);
 
   useEffect(() => {
     const savedMode = localStorage.getItem(`chat-mode-${sessionId}`) as 'rag' | 'general';
@@ -86,6 +97,11 @@ export default function ChatSessionPage() {
     }
   };
 
+  const handleSelectSuggestedQuestion = (q: string) => {
+    setInput(q);
+    inputRef.current?.focus();
+  };
+
   const executeSend = async (questionText: string) => {
     if (!questionText.trim() || isStreaming) return;
     
@@ -126,6 +142,11 @@ export default function ChatSessionPage() {
           const finalAnswer = finalOutput !== null ? finalOutput : accumulatedRaw;
           if (finalAnswer.trim()) {
             setMessages(prev => [...prev, { id: `bot-${Date.now()}`, sessionId, role: 'assistant', content: finalAnswer, createdAt: new Date().toISOString() }]);
+            
+            // Successfully finalized real RAG response in demo session
+            if (isCurrentDemoSession) {
+              completeFirstQuery();
+            }
           }
           setStreamingContent('');
         },
@@ -265,12 +286,45 @@ export default function ChatSessionPage() {
       
       <div className="flex-1 overflow-y-auto space-y-8 pr-4 pb-12" ref={scrollRef} onScroll={handleScroll}>
         {messages.length === 0 && !isStreaming && (
-          <div className="flex flex-col items-center justify-center h-full text-center space-y-4">
-            <Bot className="w-16 h-16 text-muted-foreground/30" />
-            <h2 className="font-heading text-2xl font-bold">Ready to assist</h2>
-            <p className="font-mono text-sm text-muted-foreground">
-              {mode === 'rag' ? 'Start asking questions about your uploaded documents.' : 'Start a general AI conversation.'}
-            </p>
+          <div className="flex flex-col items-center justify-center h-full text-center space-y-6 max-w-xl mx-auto py-8">
+            <div className="p-4 bg-primary/10 rounded-2xl">
+              <Bot className="w-12 h-12 text-primary" />
+            </div>
+            <div>
+              <h2 className="font-heading text-2xl font-bold">
+                {isCurrentDemoSession ? "Guided Demo Knowledge Base Ready" : "Ready to assist"}
+              </h2>
+              <p className="font-mono text-sm text-muted-foreground mt-1">
+                {isCurrentDemoSession
+                  ? "Select a suggested question below or type your own to test real RAG streaming:"
+                  : mode === 'rag' 
+                    ? 'Start asking questions about your uploaded documents.' 
+                    : 'Start a general AI conversation.'}
+              </p>
+            </div>
+
+            {isCurrentDemoSession && suggestedQuestions.length > 0 && (
+              <div className="w-full space-y-2 pt-2">
+                <div className="text-xs font-mono text-muted-foreground uppercase tracking-wider flex items-center justify-center gap-1.5 mb-3">
+                  <Sparkles className="w-3.5 h-3.5 text-primary" />
+                  <span>Suggested Knowledge Questions</span>
+                </div>
+                <div className="flex flex-col gap-2">
+                  {suggestedQuestions.map((q, i) => (
+                    <button
+                      key={i}
+                      onClick={() => handleSelectSuggestedQuestion(q)}
+                      className="w-full p-3.5 bg-card hover:bg-primary/5 border border-border/60 hover:border-primary/50 text-left text-sm font-sans text-foreground rounded-xl transition-all shadow-sm flex items-center justify-between group"
+                    >
+                      <span className="leading-snug">{q}</span>
+                      <span className="text-xs font-mono text-primary opacity-0 group-hover:opacity-100 transition-opacity ml-2 shrink-0">
+                        Use Prompt →
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -322,12 +376,18 @@ export default function ChatSessionPage() {
               <Bot className="w-4 h-4 text-primary animate-pulse" />
             </div>
             <div className="max-w-[90%] md:max-w-[80%] p-5 bg-card border border-border/50 border-l-2 border-l-primary shadow-lg rounded-2xl rounded-bl-sm relative">
+              {mode === 'rag' && (
+                <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border/40 text-xs font-mono text-primary/90">
+                  <span className="w-2 h-2 rounded-full bg-primary animate-pulse shrink-0" />
+                  <span>This answer is being grounded through KineticLogic's retrieval → reranking → generation pipeline.</span>
+                </div>
+              )}
               <div className="font-sans text-[15px] max-w-none">
                 {streamingContent ? (
                   <ReactMarkdown components={MarkdownComponents} remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>{streamingContent + ' ▍'}</ReactMarkdown>
                 ) : (
                   <span className="flex items-center gap-2 text-muted-foreground font-mono text-sm">
-                    <Loader2 className="w-4 h-4 animate-spin" /> Thinking...
+                    <Loader2 className="w-4 h-4 animate-spin text-primary" /> Grounding response...
                   </span>
                 )}
               </div>
@@ -346,6 +406,7 @@ export default function ChatSessionPage() {
         )}
         <form onSubmit={handleSubmit} className="flex gap-2 pb-2">
           <input 
+            ref={inputRef}
             type="text" 
             value={input}
             onChange={e => setInput(e.target.value)}

@@ -6,6 +6,7 @@ import { Document } from '@/types/backend';
 import { FileText, Search, AlertCircle, ArrowRight, Eye, Download, Trash2, X } from 'lucide-react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
+import DocumentPreviewModal from '@/components/dashboard/DocumentPreviewModal';
 
 // Helper for relative time
 function getRelativeTime(dateString: string) {
@@ -289,38 +290,13 @@ export default function DocumentsPage() {
       )}
 
       {/* Preview Modal */}
-      {previewDoc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-background/90 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-card border border-border/50 shadow-2xl w-full max-w-5xl h-full max-h-[90vh] flex flex-col animate-in slide-in-from-bottom-4 duration-300 rounded-2xl overflow-hidden">
-            <div className="flex items-center justify-between p-4 border-b border-border/50 bg-muted/20">
-              <div className="flex items-center gap-3">
-                <FileText className="w-5 h-5 text-primary" />
-                <h3 className="font-heading font-bold truncate max-w-sm sm:max-w-xl">{previewDoc.fileName}</h3>
-              </div>
-              <button 
-                onClick={closePreview}
-                className="p-2 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-hidden relative bg-black/5">
-              {loadingPreview ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4" />
-                  <p className="font-mono text-sm text-muted-foreground animate-pulse">Decrypting and loading PDF...</p>
-                </div>
-              ) : previewUrl ? (
-                <iframe src={`${previewUrl}#toolbar=0`} className="w-full h-full border-none" title="PDF Preview" />
-              ) : (
-                <div className="absolute inset-0 flex items-center justify-center text-muted-foreground font-mono">
-                  Failed to load preview.
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      <DocumentPreviewModal
+        isOpen={Boolean(previewDoc)}
+        onClose={closePreview}
+        fileName={previewDoc?.fileName || ''}
+        previewUrl={previewUrl}
+        loading={loadingPreview}
+      />
     </div>
   );
 }

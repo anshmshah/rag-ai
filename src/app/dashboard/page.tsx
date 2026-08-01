@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Activity, Database, FileText, MessageSquare, Zap, Upload, Loader2, AlertCircle } from 'lucide-react';
+import { Activity, Database, FileText, MessageSquare, Zap, Upload, Loader2, AlertCircle, Sparkles, ArrowRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { DocumentService } from '@/services/DocumentService';
 import { SessionService } from '@/services/SessionService';
 import { HealthService, HealthResponse } from '@/services/HealthService';
-import { Document, ChatSession, DemoInitResponse } from '@/types/backend';
-import { DemoService } from '@/services/DemoService';
+import { Document, ChatSession } from '@/types/backend';
+import { useGuidedDemoStore } from '@/stores/guidedDemoStore';
 import toast from 'react-hot-toast';
 
 export default function DashboardOverview() {
@@ -19,26 +19,46 @@ export default function DashboardOverview() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Demo state
-  const [isInitializingDemo, setIsInitializingDemo] = useState(false);
-  const [demoResponse, setDemoResponse] = useState<DemoInitResponse | null>(null);
+  const {
+    isInitializing: isInitializingDemo,
+    initializeAndStartGuidedDemo,
+    isGuidedDemoActive,
+  } = useGuidedDemoStore();
 
-  useEffect(() => {
-    Promise.all([
-      DocumentService.getDocuments(),
-      SessionService.getSessions(),
-      HealthService.checkHealth().catch(() => null)
-    ]).then(([fetchedDocs, fetchedSessions, fetchedHealth]) => {
+  const fetchDashboardData = async () => {
+    try {
+      const [fetchedDocs, fetchedSessions, fetchedHealth] = await Promise.all([
+        DocumentService.getDocuments(),
+        SessionService.getSessions(),
+        HealthService.checkHealth().catch(() => null)
+      ]);
       setDocs(fetchedDocs || []);
       setSessions(fetchedSessions || []);
       setHealth(fetchedHealth);
       setLoading(false);
-    }).catch(err => {
+    } catch (err) {
       console.error(err);
       setError('Failed to load dashboard data. Ensure backend is running.');
       setLoading(false);
-    });
+    }
+  };
+
+  useEffect(() => {
+    fetchDashboardData();
   }, []);
+
+  const handleStartGuidedDemo = async () => {
+    toast.loading('Preparing demo knowledge base...', { id: 'demo-init' });
+    const result = await initializeAndStartGuidedDemo();
+    if (result.success) {
+      toast.success('Guided Demo is ready!', { id: 'demo-init' });
+      // Invalidate and refresh local documents so newly seeded document appears immediately
+      const freshDocs = await DocumentService.getDocuments();
+      setDocs(freshDocs || []);
+    } else {
+      toast.error(result.error || 'Failed to start Guided Demo.', { id: 'demo-init' });
+    }
+  };
 
   if (loading) {
     return (
@@ -53,6 +73,16 @@ export default function DashboardOverview() {
       <div className="flex flex-col items-center justify-center min-h-[50vh] space-y-4">
         <AlertCircle className="w-12 h-12 text-destructive" />
         <p className="text-destructive font-mono">{error}</p>
+        <button
+          onClick={() => {
+            setLoading(true);
+            setError(null);
+            fetchDashboardData();
+          }}
+          className="px-4 py-2 bg-primary text-primary-foreground font-mono text-sm rounded-lg hover:bg-primary/90 transition-colors"
+        >
+          Retry Connection
+        </button>
       </div>
     );
   }
@@ -60,86 +90,94 @@ export default function DashboardOverview() {
   const sortedDocs = [...docs].sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime());
   const recentDocs = sortedDocs.slice(0, 3);
 
-  const handleInitDemo = async () => {
-    setIsInitializingDemo(true);
-    try {
-      toast.loading('Initializing Demo Knowledge Base...', { id: 'demo' });
-      const res = await DemoService.initializeDemo();
-      setDemoResponse(res);
-      toast.success('Demo initialized successfully!', { id: 'demo' });
-      // Reload docs
-      const newDocs = await DocumentService.getDocuments();
-      setDocs(newDocs || []);
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to initialize demo.', { id: 'demo' });
-    } finally {
-      setIsInitializingDemo(false);
-    }
-  };
-
-  const handleDemoQuestionClick = async (question: string) => {
-    try {
-      // Create a session implicitly and redirect
-      const newSession = await SessionService.createSession(question);
-      router.push(`/dashboard/chat/${newSession.id}?q=${encodeURIComponent(question)}`);
-    } catch (err) {
-      toast.error('Failed to start chat session.');
-    }
-  };
-
-  if (docs.length === 0 && !demoResponse) {
+  // Empty Workspace Hero View
+  if (docs.length === 0) {
     return (
       <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in zoom-in-95 duration-500">
-        <div className="text-center space-y-4 pt-12">
-          <div className="w-20 h-20 bg-primary/10 mx-auto flex items-center justify-center rounded-full mb-6 ring-8 ring-primary/5">
+        <div className="text-center space-y-4 pt-8 sm:pt-12">
+          <div className="w-20 h-20 bg-primary/10 mx-auto flex items-center justify-center rounded-2xl mb-6 ring-8 ring-primary/5">
             <Database className="w-10 h-10 text-primary" />
           </div>
-          <h1 className="font-heading text-4xl font-bold tracking-tight">Empty Workspace</h1>
-          <p className="text-muted-foreground font-mono text-lg max-w-2xl mx-auto">
-            Your vector database is empty. You can either upload your own documents or bootstrap the workspace with a pre-configured demo knowledge base.
+          <h1 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight">
+            Welcome to KineticLogic
+          </h1>
+          <p className="text-muted-foreground font-mono text-base sm:text-lg max-w-2xl mx-auto">
+            Your workspace is currently empty. Explore our end-to-end RAG architecture through an interactive Guided Demo, or upload your own enterprise PDF documents.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-8">
-          <button 
-            onClick={() => router.push('/dashboard/upload')}
-            className="flex flex-col items-center justify-center p-12 border border-border/50 bg-card hover:border-primary/50 hover:bg-muted/50 transition-all group text-center space-y-4 rounded-2xl shadow-sm"
-          >
-            <div className="p-4 bg-muted group-hover:bg-primary/10 rounded-full transition-colors">
-              <Upload className="w-8 h-8 text-foreground group-hover:text-primary transition-colors" />
+        {isInitializingDemo ? (
+          <div className="p-12 border border-primary/30 bg-card rounded-2xl shadow-xl flex flex-col items-center text-center space-y-4 animate-in fade-in duration-300">
+            <div className="relative">
+              <Loader2 className="w-12 h-12 text-primary animate-spin" />
+              <Sparkles className="w-5 h-5 text-primary absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
             </div>
-            <div>
-              <h3 className="font-heading text-2xl font-bold">Upload Documents</h3>
-              <p className="text-muted-foreground font-mono text-sm mt-2">Bring your own PDFs and build a custom knowledge base.</p>
-            </div>
-          </button>
+            <h3 className="font-heading text-xl font-bold text-foreground">
+              Preparing Demo Knowledge Base...
+            </h3>
+            <p className="text-muted-foreground font-mono text-sm max-w-md">
+              KineticLogic is preparing sample knowledge, indexing searchable document data, and preparing example questions for you.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 pt-4 sm:pt-8">
+            <button 
+              onClick={handleStartGuidedDemo}
+              disabled={isInitializingDemo}
+              className="flex flex-col items-center justify-center p-8 sm:p-10 border border-primary/40 bg-card hover:border-primary hover:bg-primary/5 transition-all group text-center space-y-4 rounded-2xl shadow-md ring-1 ring-primary/10 relative overflow-hidden"
+            >
+              <div className="p-4 bg-primary/10 group-hover:bg-primary/20 rounded-2xl transition-colors">
+                <Sparkles className="w-8 h-8 text-primary transition-transform group-hover:scale-110 duration-200" />
+              </div>
+              <div>
+                <span className="inline-block px-2.5 py-0.5 bg-primary/20 text-primary text-[10px] font-mono uppercase font-bold tracking-wider rounded-full mb-2">
+                  Recommended
+                </span>
+                <h3 className="font-heading text-2xl font-bold">Start Guided Demo</h3>
+                <p className="text-muted-foreground font-mono text-xs sm:text-sm mt-2">
+                  Instant interactive tour of document preview, ingestion chunking, and real RAG streaming.
+                </p>
+              </div>
+            </button>
 
-          <button 
-            onClick={handleInitDemo}
-            disabled={isInitializingDemo}
-            className="flex flex-col items-center justify-center p-12 border border-border/50 bg-card hover:border-primary/50 hover:bg-muted/50 transition-all group text-center space-y-4 disabled:opacity-50 disabled:pointer-events-none rounded-2xl shadow-sm"
-          >
-            <div className="p-4 bg-muted group-hover:bg-primary/10 rounded-full transition-colors relative">
-              {isInitializingDemo ? (
-                <Loader2 className="w-8 h-8 text-primary animate-spin" />
-              ) : (
-                <Zap className="w-8 h-8 text-foreground group-hover:text-primary transition-colors" />
-              )}
-            </div>
-            <div>
-              <h3 className="font-heading text-2xl font-bold">Try Demo</h3>
-              <p className="text-muted-foreground font-mono text-sm mt-2">Instantly populate the workspace with sample Enterprise AI documents.</p>
-            </div>
-          </button>
-        </div>
+            <button 
+              onClick={() => router.push('/dashboard/upload')}
+              className="flex flex-col items-center justify-center p-8 sm:p-10 border border-border/50 bg-card hover:border-primary/50 hover:bg-muted/50 transition-all group text-center space-y-4 rounded-2xl shadow-sm"
+            >
+              <div className="p-4 bg-muted group-hover:bg-primary/10 rounded-2xl transition-colors">
+                <Upload className="w-8 h-8 text-foreground group-hover:text-primary transition-colors" />
+              </div>
+              <div>
+                <h3 className="font-heading text-2xl font-bold">Upload Documents</h3>
+                <p className="text-muted-foreground font-mono text-xs sm:text-sm mt-2">
+                  Ingest your own PDFs into Qdrant vector database and query your customized knowledge base.
+                </p>
+              </div>
+            </button>
+          </div>
+        )}
       </div>
     );
   }
 
+  // Dashboard Overview View (When documents exist)
   return (
     <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="flex items-center justify-between">
-        <h1 className="font-heading text-3xl font-bold">System Overview</h1>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-3xl font-bold">System Overview</h1>
+          <p className="text-xs font-mono text-muted-foreground mt-1">Enterprise RAG Infrastructure Status & Knowledge Analytics</p>
+        </div>
+        {!isGuidedDemoActive && (
+          <button
+            onClick={handleStartGuidedDemo}
+            disabled={isInitializingDemo}
+            className="flex items-center gap-2 px-4 py-2 bg-primary/10 hover:bg-primary/20 border border-primary/30 text-primary text-xs font-mono rounded-lg transition-colors shadow-sm self-start sm:self-auto"
+          >
+            {isInitializingDemo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+            Explore Guided Demo
+          </button>
+        )}
       </div>
 
       {/* Metrics Grid */}
@@ -172,9 +210,9 @@ export default function DashboardOverview() {
             ) : (
               recentDocs.map(doc => (
                 <div key={doc.id} className="flex gap-4">
-                  <div className="mt-1 w-2 h-2 bg-primary shrink-0" />
+                  <div className="mt-1 w-2 h-2 bg-primary rounded-full shrink-0" />
                   <div>
-                    <p className="text-sm">Indexed <span className="font-mono text-primary">{doc.fileName}</span> into Qdrant successfully.</p>
+                    <p className="text-sm">Indexed <span className="font-mono text-primary font-medium">{doc.fileName}</span> into Qdrant successfully.</p>
                     <p className="text-xs text-muted-foreground font-mono mt-1">
                       {new Date(doc.uploadedAt).toLocaleString()}
                     </p>
@@ -191,55 +229,26 @@ export default function DashboardOverview() {
             <h2 className="font-heading text-lg font-bold">Quick Actions</h2>
           </div>
           <div className="p-4 flex flex-col gap-2">
-            <button onClick={() => router.push('/dashboard/upload')} className="flex items-center gap-3 p-4 border border-transparent hover:border-border hover:bg-muted transition-colors text-sm font-mono text-left">
+            <button 
+              onClick={handleStartGuidedDemo} 
+              disabled={isInitializingDemo}
+              className="flex items-center gap-3 p-4 border border-transparent hover:border-primary/30 hover:bg-primary/5 transition-colors text-sm font-mono text-left rounded-lg group"
+            >
+              <Sparkles className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" /> 
+              <span>Explore Guided Demo</span>
+            </button>
+            <button onClick={() => router.push('/dashboard/upload')} className="flex items-center gap-3 p-4 border border-transparent hover:border-border hover:bg-muted transition-colors text-sm font-mono text-left rounded-lg">
               <Upload className="w-4 h-4 text-primary" /> Ingest New Document
             </button>
-            <button onClick={() => router.push('/dashboard/chat')} className="flex items-center gap-3 p-4 border border-transparent hover:border-border hover:bg-muted transition-colors text-sm font-mono text-left">
+            <button onClick={() => router.push('/dashboard/chat')} className="flex items-center gap-3 p-4 border border-transparent hover:border-border hover:bg-muted transition-colors text-sm font-mono text-left rounded-lg">
               <MessageSquare className="w-4 h-4 text-primary" /> Start RAG Session
             </button>
-            <button onClick={() => router.push('/dashboard/health')} className="flex items-center gap-3 p-4 border border-transparent hover:border-border hover:bg-muted transition-colors text-sm font-mono text-left">
+            <button onClick={() => router.push('/dashboard/health')} className="flex items-center gap-3 p-4 border border-transparent hover:border-border hover:bg-muted transition-colors text-sm font-mono text-left rounded-lg">
               <Activity className="w-4 h-4 text-primary" /> View System Health
             </button>
           </div>
         </div>
       </div>
-
-      {/* Suggested Questions if Demo was just initialized */}
-      {demoResponse && demoResponse.suggestedQuestions.length > 0 && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-300">
-          <div className="bg-card border border-border/50 shadow-2xl max-w-2xl w-full p-8 space-y-6 animate-in zoom-in-95 duration-500 rounded-2xl">
-            <div className="flex items-center gap-4 border-b border-border/50 pb-4">
-              <div className="p-3 bg-green-500/10 text-green-500 rounded-full">
-                <Zap className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="font-heading text-2xl font-bold">Demo Ready!</h3>
-                <p className="text-muted-foreground font-mono text-sm">We've indexed {demoResponse.uploaded + demoResponse.skipped} documents.</p>
-              </div>
-            </div>
-            <p className="font-mono text-sm">Start exploring your new knowledge base by asking one of these questions:</p>
-            <div className="flex flex-wrap gap-3">
-              {demoResponse.suggestedQuestions.map((q, i) => (
-                <button
-                  key={i}
-                  onClick={() => handleDemoQuestionClick(q)}
-                  className="px-4 py-2 border border-border/50 bg-muted hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all text-sm font-mono text-left rounded-lg"
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
-            <div className="flex justify-end pt-4 border-t border-border/50">
-              <button 
-                onClick={() => setDemoResponse(null)}
-                className="px-6 py-2 border border-border/50 hover:bg-muted transition-colors text-sm font-mono rounded-lg"
-              >
-                Go to Dashboard
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
