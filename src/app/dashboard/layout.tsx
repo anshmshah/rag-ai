@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { 
   LayoutDashboard, 
+  Activity,
   MessageSquare, 
   FileText, 
   Upload, 
@@ -50,6 +51,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const navItems = [
     { name: 'Overview', href: '/dashboard', icon: LayoutDashboard },
+    { name: 'Analytics', href: '/dashboard/analytics', icon: Activity },
     { name: 'Chat', href: '/dashboard/chat', icon: MessageSquare },
     { name: 'Documents', href: '/dashboard/documents', icon: FileText },
     { name: 'Upload', href: '/dashboard/upload', icon: Upload },
