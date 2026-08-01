@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
@@ -40,13 +41,20 @@ export default function ArchitectureExplorerModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMounted(true);
+  }, []);
+
+  if (!isOpen || !mounted) return null;
 
   const currentData = architectureFacts[activeSection];
   const items = activeSection === 'storage' ? architectureFacts.storage.systems : architectureFacts[activeSection].steps;
   const activeConcept = items.find(i => i.id === activeConceptId);
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 md:p-12">
       {/* Backdrop */}
       <motion.div 
@@ -145,7 +153,7 @@ export default function ArchitectureExplorerModal({
 
             <div className="flex-1 flex flex-col justify-center">
               {/* Pipeline Nodes */}
-              <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center w-full max-w-4xl mx-auto">
+              <div className="flex flex-col md:flex-row gap-2 lg:gap-4 items-stretch md:items-center w-full max-w-4xl mx-auto justify-center">
                 <AnimatePresence mode="wait">
                   {items.map((item, idx) => (
                     <motion.div 
@@ -158,7 +166,7 @@ export default function ArchitectureExplorerModal({
                       {/* Card */}
                       <button
                         onClick={() => setActiveConceptId(item.id)}
-                        className={`flex flex-row md:flex-col items-center gap-4 md:gap-3 p-4 md:p-6 w-full md:w-32 rounded-xl border text-left md:text-center transition-all ${
+                        className={`flex flex-row md:flex-col items-center gap-4 md:gap-3 p-4 md:p-4 lg:p-6 w-full md:w-28 lg:w-32 rounded-xl border text-left md:text-center transition-all ${
                           activeConceptId === item.id 
                             ? 'bg-primary/10 border-primary ring-1 ring-primary shadow-sm' 
                             : 'bg-card border-border hover:border-primary/50 hover:bg-accent/30'
@@ -293,6 +301,7 @@ export default function ArchitectureExplorerModal({
            </Link>
         </div>
       </motion.div>
-    </div>
+    </div>,
+    document.body
   );
 }

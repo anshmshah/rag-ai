@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { buttonVariants } from '@/components/ui/button';
 import { useAuthStore } from '@/stores/authStore';
 import { useDemoStore } from '@/stores/demoStore';
@@ -26,6 +26,7 @@ export default function LandingNavbar() {
   const { isAuthenticated, token, logout } = useAuthStore();
   const { isDemoMode } = useDemoStore();
   const router = useRouter();
+  const pathname = usePathname();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -79,9 +80,9 @@ export default function LandingNavbar() {
       </div>
       
       <nav className="hidden md:flex items-center gap-6">
-        <Link href="/#architecture" onClick={() => setMobileMenuOpen(false)} className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors">Architecture</Link>
-        <Link href="/#features" onClick={() => setMobileMenuOpen(false)} className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors">Features</Link>
-        <Link href="/#tech-stack" onClick={() => setMobileMenuOpen(false)} className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors">Tech Stack</Link>
+        <Link href={pathname === '/' ? '#architecture' : '/#architecture'} onClick={() => setMobileMenuOpen(false)} className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors">Architecture</Link>
+        <Link href={pathname === '/' ? '#features' : '/#features'} onClick={() => setMobileMenuOpen(false)} className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors">Features</Link>
+        <Link href={pathname === '/' ? '#tech-stack' : '/#tech-stack'} onClick={() => setMobileMenuOpen(false)} className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors">Tech Stack</Link>
         
         <div className="h-4 w-px bg-border mx-2" />
         
@@ -155,9 +156,9 @@ export default function LandingNavbar() {
       {mobileMenuOpen && (
         <div className="absolute top-full left-0 right-0 bg-background border-b border-border/50 p-4 flex flex-col gap-4 md:hidden shadow-xl animate-in slide-in-from-top-2 z-50">
           <div className="flex flex-col gap-4 p-2">
-            <Link href="/#architecture" onClick={() => setMobileMenuOpen(false)} className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors">Architecture</Link>
-            <Link href="/#features" onClick={() => setMobileMenuOpen(false)} className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors">Features</Link>
-            <Link href="/#tech-stack" onClick={() => setMobileMenuOpen(false)} className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors">Tech Stack</Link>
+            <Link href={pathname === '/' ? '#architecture' : '/#architecture'} onClick={() => setMobileMenuOpen(false)} className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors">Architecture</Link>
+            <Link href={pathname === '/' ? '#features' : '/#features'} onClick={() => setMobileMenuOpen(false)} className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors">Features</Link>
+            <Link href={pathname === '/' ? '#tech-stack' : '/#tech-stack'} onClick={() => setMobileMenuOpen(false)} className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors">Tech Stack</Link>
           </div>
           <div className="h-px bg-border/50" />
           {isLoggedIn ? (

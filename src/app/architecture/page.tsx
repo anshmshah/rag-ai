@@ -7,6 +7,7 @@ import { ArrowRight, ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import { useAuthStore } from '@/stores/authStore';
 import { motion } from 'framer-motion';
+import LandingNavbar from '@/components/landing/LandingNavbar';
 
 function ArchitectureDeepDive() {
   const searchParams = useSearchParams();
@@ -33,20 +34,29 @@ function ArchitectureDeepDive() {
   ];
 
   return (
-    <div className="min-h-screen bg-background pt-24 pb-16">
-      
-      {/* Hero */}
-      <section className="container mx-auto px-4 max-w-4xl text-center mb-24">
-        <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-6 tracking-tight">
-          How KineticLogic Turns Documents Into <span className="text-primary">Grounded AI Answers</span>
-        </h1>
-        <p className="text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto mb-12">
-          A high-performance pipeline combining hybrid vector search, deterministic reranking, and local SSE streaming.
-        </p>
-        <div className="animate-bounce">
-          <ChevronDown className="w-8 h-8 text-muted-foreground mx-auto" />
+    <>
+      <LandingNavbar />
+      <div className="min-h-screen bg-background pt-32 pb-16">
+        
+        {/* Back Link */}
+        <div className="container mx-auto px-4 max-w-4xl mb-8">
+          <Link href="/#architecture" className="inline-flex items-center text-sm font-mono text-muted-foreground hover:text-primary transition-colors">
+            &larr; Back to Overview
+          </Link>
         </div>
-      </section>
+
+        {/* Hero */}
+        <section className="container mx-auto px-4 max-w-4xl text-center mb-24">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-6 tracking-tight">
+            How KineticLogic Turns Documents Into <span className="text-primary">Grounded AI Answers</span>
+          </h1>
+          <p className="text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto mb-12">
+            A high-performance pipeline combining hybrid vector search, deterministic reranking, and local SSE streaming.
+          </p>
+          <div className="animate-bounce">
+            <ChevronDown className="w-8 h-8 text-muted-foreground mx-auto" />
+          </div>
+        </section>
 
       {/* System Overview (Diagram) */}
       <section className="container mx-auto px-4 max-w-5xl mb-32">
@@ -127,7 +137,8 @@ function ArchitectureDeepDive() {
          )}
       </section>
 
-    </div>
+      </div>
+    </>
   );
 }
 
