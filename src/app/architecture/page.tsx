@@ -131,7 +131,7 @@ function ArchitectureDeepDive() {
              Launch Guided Demo
            </Link>
          ) : (
-           <Link href="/login?intent=guided-demo" className="inline-flex items-center justify-center h-12 px-8 font-bold font-heading rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm">
+           <Link href="/register?intent=guided-demo" className="inline-flex items-center justify-center h-12 px-8 font-bold font-heading rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm">
              Try Demo
            </Link>
          )}

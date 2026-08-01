@@ -11,9 +11,9 @@ import {
   FileText, 
   Upload, 
   History, 
-  LogOut,
-  Loader2
+  LogOut
 } from 'lucide-react';
+import DocentraLoader from '@/components/ui/DocentraLoader';
 import { useDemoStore } from '@/stores/demoStore';
 import GuidedDemoGuide from '@/components/dashboard/GuidedDemoGuide';
 import { DocentraMark } from '@/components/brand/DocentraLogo';
@@ -63,14 +63,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   // If auth state is still hydrating, show deterministic loading screen to prevent premature redirect
   if (!_hasHydrated) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          <span className="font-mono text-xs text-muted-foreground tracking-wider uppercase">Authenticating...</span>
-        </div>
-      </div>
-    );
+    return <DocentraLoader compact={false} statusText="Authenticating…" />;
   }
 
   // If hydration is complete and user is not authenticated or in demo mode, block render until redirect triggers

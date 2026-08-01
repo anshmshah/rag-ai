@@ -69,7 +69,7 @@ export default function LandingNavbar() {
     router.push('/');
   };
 
-  const tryDemoHref = isLoggedIn ? '/dashboard?intent=guided-demo' : '/login?intent=guided-demo';
+  const tryDemoHref = isLoggedIn ? '/dashboard?intent=guided-demo' : '/register?intent=guided-demo';
 
   return (
     <>

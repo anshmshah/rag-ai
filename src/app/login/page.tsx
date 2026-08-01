@@ -10,6 +10,7 @@ import { Loader2, ServerOff, ArrowLeft, Sparkles } from 'lucide-react';
 import { useDemoStore } from '@/stores/demoStore';
 import { ErrorHandler } from '@/utils/ErrorHandler';
 import { DocentraMark } from '@/components/brand/DocentraLogo';
+import DocentraLoader from '@/components/ui/DocentraLoader';
 import toast from 'react-hot-toast';
 
 function LoginForm() {
@@ -84,12 +85,7 @@ function LoginForm() {
   if (!_hasHydrated || isAuthenticated) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          <span className="font-mono text-xs text-muted-foreground uppercase tracking-wider">
-            {isAuthenticated ? 'Redirecting to workspace...' : 'Loading...'}
-          </span>
-        </div>
+        <DocentraLoader compact statusText={isAuthenticated ? 'Redirecting to workspace…' : 'Loading…'} />
       </div>
     );
   }
@@ -236,11 +232,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-      </div>
-    }>
+    <Suspense fallback={<DocentraLoader compact statusText="Loading login…" />}>
       <LoginForm />
     </Suspense>
   );

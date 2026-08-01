@@ -115,6 +115,68 @@
   }
 }
 
+/* ─── Docentra Branded Loader Animations ───────────────────────── */
+
+/* Keyframes */
+@keyframes docentra-layer-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes docentra-pixel-pulse {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 1; }
+}
+
+@keyframes docentra-wordmark-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes docentra-progress-shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(400%); }
+}
+
+/* Layer stagger: each document layer enters 100ms apart */
+.docentra-layer-1 {
+  animation: docentra-layer-enter 0.4s ease-out 0.05s both;
+}
+.docentra-layer-2 {
+  animation: docentra-layer-enter 0.35s ease-out 0.15s both;
+}
+.docentra-layer-3 {
+  animation: docentra-layer-enter 0.35s ease-out 0.25s both;
+}
+.docentra-layer-4 {
+  animation: docentra-layer-enter 0.3s ease-out 0.35s both;
+}
+.docentra-layer-5 {
+  animation: docentra-layer-enter 0.3s ease-out 0.42s both;
+}
+
+/* Vector pixels pulse softly after layers settle */
+.docentra-layer-pixels {
+  animation: docentra-layer-enter 0.3s ease-out 0.5s both,
+             docentra-pixel-pulse 2.4s ease-in-out 0.8s infinite;
+}
+
+/* Wordmark and tagline fade in after the mark settles */
+.docentra-loader-wordmark {
+  animation: docentra-wordmark-in 0.4s ease-out 0.55s both;
+}
+.docentra-loader-tagline {
+  animation: docentra-wordmark-in 0.4s ease-out 0.7s both;
+}
+
+/* Slim shimmer progress bar */
+.docentra-loader-progress {
+  width: 40%;
+  animation: docentra-progress-shimmer 1.6s ease-in-out 0.8s infinite;
+}
+
+/* ─── Reduced Motion ───────────────────────────────────────────── */
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

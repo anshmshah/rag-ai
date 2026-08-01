@@ -8,6 +8,7 @@ import { SessionService } from '@/services/SessionService';
 import { HealthService, HealthResponse } from '@/services/HealthService';
 import { Document, ChatSession } from '@/types/backend';
 import { useGuidedDemoStore } from '@/stores/guidedDemoStore';
+import DocentraLoader from '@/components/ui/DocentraLoader';
 import toast from 'react-hot-toast';
 
 function DashboardOverview() {
@@ -273,7 +274,7 @@ export default function DashboardOverviewPage() {
   return (
     <Suspense fallback={
       <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <DocentraLoader compact statusText="Loading dashboard…" />
       </div>
     }>
       <DashboardOverview />

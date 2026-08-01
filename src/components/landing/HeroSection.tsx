@@ -45,7 +45,7 @@ export default function HeroSection() {
     setParticles(p);
   }, [shouldReduceMotion]);
 
-  const tryDemoHref = isLoggedIn ? '/dashboard?intent=guided-demo' : '/login?intent=guided-demo';
+  const tryDemoHref = isLoggedIn ? '/dashboard?intent=guided-demo' : '/register?intent=guided-demo';
 
   return (
     <section className="relative w-full min-h-[90vh] flex flex-col items-center justify-center text-center px-4 overflow-hidden pt-20 pb-12">
