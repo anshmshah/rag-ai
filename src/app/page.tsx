@@ -7,7 +7,7 @@ import LandingNavbar from '@/components/landing/LandingNavbar';
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-background overflow-hidden relative selection:bg-primary/30">
+    <div className="min-h-screen bg-background overflow-x-hidden relative selection:bg-primary/30">
       
       {/* Global Header */}
       <LandingNavbar />

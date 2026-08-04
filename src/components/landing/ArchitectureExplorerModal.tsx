@@ -157,10 +157,10 @@ export default function ArchitectureExplorerModal({
         </div>
 
         {/* Content Area */}
-        <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-y-auto overflow-x-hidden md:overflow-hidden">
+        <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-y-auto overflow-x-hidden md:overflow-hidden overscroll-contain">
           
           {/* Main Visualization Area */}
-          <div className="flex-1 p-6 md:p-8 flex flex-col md:overflow-y-auto bg-background/50 overflow-x-hidden">
+          <div className="flex-1 p-6 md:p-8 flex flex-col md:overflow-y-auto bg-background/50 overflow-x-hidden overscroll-contain">
             <div className="max-w-2xl mb-8">
               <h3 className="text-2xl font-heading font-bold text-primary mb-2">
                 {currentData.title} Pipeline
@@ -237,7 +237,7 @@ export default function ArchitectureExplorerModal({
           </div>
 
           {/* Details Sidebar */}
-          <div className="w-full md:w-[380px] lg:w-[420px] bg-sidebar border-t md:border-t-0 md:border-l border-border shrink-0 flex flex-col md:overflow-y-auto overflow-x-hidden">
+          <div className="w-full md:w-[380px] lg:w-[420px] bg-sidebar border-t md:border-t-0 md:border-l border-border shrink-0 flex flex-col md:overflow-y-auto overflow-x-hidden overscroll-contain">
             {activeConcept && (
               <AnimatePresence mode="popLayout">
                 <motion.div

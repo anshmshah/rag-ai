@@ -55,7 +55,7 @@ export default function DocumentPreviewModal({
       aria-labelledby="document-preview-title"
     >
       <div 
-        className="bg-card border border-border/50 shadow-2xl w-full max-w-5xl h-full max-h-[90vh] flex flex-col animate-in slide-in-from-bottom-4 duration-300 rounded-2xl overflow-hidden focus:outline-none"
+        className="bg-card border border-border/50 shadow-2xl w-full max-w-5xl h-full max-h-[90vh] flex flex-col animate-in slide-in-from-bottom-4 duration-300 rounded-2xl overflow-hidden focus:outline-none overscroll-contain"
         tabIndex={-1}
       >
         <div className="flex items-center justify-between p-4 border-b border-border/50 bg-muted/20">

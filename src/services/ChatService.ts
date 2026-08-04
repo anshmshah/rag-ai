@@ -91,8 +91,8 @@ export class ChatService {
     });
   }
 
-  static async sendGeneralChat(question: string, history: Message[]): Promise<string> {
-    const res = await ApiClient.post<{ answer: string }>('/aitest/chat', { question, history });
+  static async sendGeneralChat(question: string, history: Message[], sessionId?: string): Promise<string> {
+    const res = await ApiClient.post<{ answer: string }>('/aitest/chat', { question, history, sessionId });
     return res.answer;
   }
 }

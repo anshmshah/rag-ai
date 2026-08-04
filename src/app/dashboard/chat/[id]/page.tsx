@@ -45,13 +45,21 @@ export default function ChatSessionPage() {
   const isCurrentDemoSession = Boolean(isGuidedDemoActive && demoSessionId && sessionId === demoSessionId);
 
   useEffect(() => {
+    // Reset state immediately on sessionId change to prevent ghost messages
+    setLoading(true);
+    setError('');
+    setSession(null);
+    setMessages([]);
+    setStreamingContent('');
+    setIsStreaming(false);
+
     const savedMode = localStorage.getItem(`chat-mode-${sessionId}`) as 'rag' | 'general';
     if (savedMode) setMode(savedMode);
     
     SessionService.getSessionHistory(sessionId).then(data => {
       setSession(data.session);
-      // Ensure we don't render identical messages in a row in case backend duplication occurred
-      const uniqueMsgs = data.messages.filter((msg, index, self) =>
+      // Ensure we don't render duplicate message IDs if any exist
+      const uniqueMsgs = (data.messages || []).filter((msg, index, self) =>
         index === self.findIndex((t) => t.id === msg.id)
       );
       setMessages(uniqueMsgs);
@@ -113,7 +121,7 @@ export default function ChatSessionPage() {
     if (mode === 'general') {
       try {
         const historyCopy = [...messages, userMsg];
-        const answer = await ChatService.sendGeneralChat(userMsg.content, historyCopy);
+        const answer = await ChatService.sendGeneralChat(userMsg.content, historyCopy, sessionId);
         setMessages(prev => [...prev, { id: `bot-${Date.now()}`, sessionId, role: 'assistant', content: answer, createdAt: new Date().toISOString() }]);
       } catch (err: unknown) {
         console.error(err);
@@ -280,13 +288,26 @@ export default function ChatSessionPage() {
       <div className="flex items-center justify-between pb-4 border-b border-border/50 mb-4 shrink-0">
         <div>
           <h1 className="font-heading text-xl font-bold">{session?.title || 'Chat Session'}</h1>
-          <span className="font-mono text-xs text-muted-foreground">Mode: {mode === 'rag' ? 'Document RAG' : 'General Chat'}</span>
+          <div className="flex items-center gap-2 mt-1">
+            <span className="font-mono text-xs text-muted-foreground">Mode:</span>
+            <button
+              onClick={() => {
+                const nextMode = mode === 'rag' ? 'general' : 'rag';
+                setMode(nextMode);
+                localStorage.setItem(`chat-mode-${sessionId}`, nextMode);
+              }}
+              className="px-2 py-0.5 rounded text-xs font-mono bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 transition-colors cursor-pointer"
+              title="Click to toggle between Document RAG and General Chat"
+            >
+              {mode === 'rag' ? 'Document RAG' : 'General Chat'} (switch)
+            </button>
+          </div>
         </div>
         <span className="font-mono text-xs text-muted-foreground opacity-50 hidden md:inline-block">ID: {sessionId}</span>
       </div>
       
       <div 
-        className="flex-1 overflow-y-auto space-y-8 pr-4 pb-12" 
+        className="flex-1 overflow-y-auto space-y-8 pr-4 pb-12 overscroll-contain" 
         ref={scrollRef} 
         onScroll={handleScroll}
         role="log"

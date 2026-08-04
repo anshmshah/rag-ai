@@ -163,7 +163,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             )}
           </header>
           
-          <div className="flex-1 overflow-y-auto p-8 relative">
+          <div className="flex-1 overflow-y-auto p-8 relative overscroll-contain">
             {children}
             
             {/* Phase E Guided Demo Overlay Component */}
